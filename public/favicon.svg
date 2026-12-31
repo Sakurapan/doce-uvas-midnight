@@ -1,19 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="bg" cx="35%" cy="28%" r="85%">
-      <stop offset="0" stop-color="#263d9f"/>
-      <stop offset=".55" stop-color="#0c132b"/>
-      <stop offset="1" stop-color="#05060a"/>
+    <radialGradient id="paper" cx="28%" cy="22%" r="90%">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#e9ddc5"/>
     </radialGradient>
-    <radialGradient id="orb" cx="34%" cy="28%" r="72%">
-      <stop offset="0" stop-color="#fff4c9"/>
-      <stop offset=".28" stop-color="#f0c46c"/>
-      <stop offset=".68" stop-color="#6c64d9"/>
-      <stop offset="1" stop-color="#172259"/>
+    <radialGradient id="grape" cx="34%" cy="28%" r="75%">
+      <stop offset="0" stop-color="#c2d09b"/>
+      <stop offset=".58" stop-color="#7c9a63"/>
+      <stop offset="1" stop-color="#506c4d"/>
     </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="17" fill="url(#bg)"/>
-  <circle cx="32" cy="32" r="19" fill="url(#orb)" stroke="#ffe4a5" stroke-opacity=".5"/>
-  <path d="M22 25c4-8 12-11 20-8" fill="none" fill-opacity="0" stroke="#fff2cd" stroke-opacity=".72" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="27" fill="none" stroke="#8fa5ff" stroke-opacity=".18"/>
+  <rect width="64" height="64" rx="15" fill="url(#paper)"/>
+  <path d="M32 22c1-6 5-10 11-12" fill="none" stroke="#6d5c49" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M33 21c4-5 9-7 15-4-2 6-8 9-15 4Z" fill="#71816a" opacity=".85"/>
+  <circle cx="22" cy="29" r="8.5" fill="url(#grape)"/>
+  <circle cx="38" cy="31" r="9" fill="url(#grape)"/>
+  <circle cx="28" cy="42" r="8.5" fill="url(#grape)"/>
+  <circle cx="43" cy="44" r="7.5" fill="url(#grape)"/>
+  <circle cx="35" cy="52" r="6.5" fill="url(#grape)"/>
 </svg>

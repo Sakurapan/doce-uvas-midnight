@@ -29,6 +29,17 @@ async function mockAudio(page: Page): Promise<void> {
       stop() {}
       addEventListener() {}
     }
+    class Oscillator extends Node {
+      frequency = new Param()
+      type = 'sine'
+      start() {}
+      stop() {}
+    }
+    class Filter extends Node {
+      frequency = new Param()
+      Q = new Param()
+      type = 'lowpass'
+    }
     class FakeAudioContext {
       state = 'suspended'
       currentTime = 0
@@ -45,6 +56,12 @@ async function mockAudio(page: Page): Promise<void> {
       }
       createBufferSource() {
         return new Source()
+      }
+      createOscillator() {
+        return new Oscillator()
+      }
+      createBiquadFilter() {
+        return new Filter()
       }
     }
     Object.defineProperty(window, 'AudioContext', { value: FakeAudioContext, configurable: true })
@@ -71,12 +88,12 @@ test('the cinematic cover gates audio until one deliberate touch', async ({ page
 
   await expect(page.locator('#entry-cover')).toBeVisible()
   await expect(page.locator('body')).toHaveAttribute('data-entered', 'false')
-  await expect(page.locator('#enter-note')).toHaveText('音乐与钟声将在轻触后开启')
+  await expect(page.locator('#enter-note')).toHaveText('原创吉他钢琴纯音乐 · 柔和的秒针泛音')
   await enterRitual(page)
 
   await expect(page.locator('#entry-cover')).toHaveCSS('visibility', 'hidden')
   await expect(page.locator('#sound-button')).toBeVisible()
-  await expect(page.locator('#sound-label')).toHaveText('音乐 · 钟声')
+  await expect(page.locator('#sound-label')).toHaveText('音乐 · 秒针')
 })
 
 test('wishes are written before midnight and survive a reload', async ({ page }) => {
@@ -181,7 +198,7 @@ test('music and bells can be controlled independently and persist', async ({ pag
 })
 
 test('all local audio formats are present and cacheable', async ({ request }) => {
-  for (const file of ['noche.ogg', 'noche.mp3', 'medianoche.ogg', 'medianoche.mp3', 'campana.ogg', 'campana.mp3']) {
+  for (const file of ['noche.ogg', 'noche.mp3', 'medianoche.ogg', 'medianoche.mp3']) {
     const response = await request.get(`/audio/${file}`)
     expect(response.ok(), file).toBe(true)
     expect((await response.body()).byteLength, file).toBeGreaterThan(15_000)

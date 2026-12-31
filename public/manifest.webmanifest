@@ -1,13 +1,13 @@
 {
   "name": "Doce · Medianoche",
   "short_name": "Doce",
-  "description": "十二声马德里钟声、十二个愿望与原创跨年配乐。",
+  "description": "手绘水彩葡萄、十二个愿望与原创吉他钢琴跨年配乐。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#05060a",
-  "theme_color": "#05060a",
+  "background_color": "#f3eee1",
+  "theme_color": "#f3eee1",
   "icons": [
     {
       "src": "./favicon.svg",

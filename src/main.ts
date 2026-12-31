@@ -1,10 +1,12 @@
 import '@fontsource/dm-mono/latin-400.css'
 import '@fontsource/dm-mono/latin-500.css'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
-import '@fontsource/sora/latin-500.css'
-import '@fontsource/sora/latin-600.css'
-import '@fontsource/sora/latin-700.css'
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/latin-500-italic.css'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/cormorant-garamond/latin-600-italic.css'
+import '@fontsource/cormorant-garamond/latin-700.css'
+import '@fontsource/caveat/latin-500.css'
+import '@fontsource/caveat/latin-600.css'
 import './style.css'
 
 import { AudioDirector, type AudioSettings } from './audio'
@@ -19,11 +21,10 @@ import {
   type RitualPhase,
   type RitualState,
 } from './ritual'
-import { MidnightScene } from './scene'
 import { ScreenWakeLock } from './wake-lock'
 
 const WISH_KEY = 'doce.wishes.v1'
-const AUDIO_KEY = 'doce.audio.v2'
+const AUDIO_KEY = 'doce.audio.v3'
 const WISH_LIMIT = 32
 const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
 const FALLBACK_WISHES = [
@@ -80,8 +81,8 @@ function storeWishes(next: string[]): void {
 const DEFAULT_AUDIO: AudioSettings = {
   musicEnabled: true,
   bellEnabled: true,
-  musicVolume: 0.35,
-  bellVolume: 0.8,
+  musicVolume: 0.42,
+  bellVolume: 0.48,
 }
 
 function readAudioSettings(): AudioSettings {
@@ -124,7 +125,6 @@ let entered = getRitualState(realTargetMs, bootNow).phase === 'live'
 let audioEntered = false
 let wakeLockWanted = false
 
-const scene = new MidnightScene(byId<HTMLCanvasElement>('scene-canvas'))
 const audio = new AudioDirector()
 audio.configure(audioSettings)
 const wakeLock = new ScreenWakeLock()
@@ -318,13 +318,13 @@ function updateAudioUi(): void {
   els.musicToggle.setAttribute('aria-pressed', String(musicEnabled))
   els.bellToggle.setAttribute('aria-pressed', String(bellEnabled))
   els.musicToggle.querySelector('b')!.textContent = `音乐 ${musicEnabled ? '开' : '关'}`
-  els.bellToggle.querySelector('b')!.textContent = `钟声 ${bellEnabled ? '开' : '关'}`
+  els.bellToggle.querySelector('b')!.textContent = `秒针 ${bellEnabled ? '开' : '关'}`
   els.musicVolume.value = String(Math.round(musicVolume * 100))
   els.bellVolume.value = String(Math.round(bellVolume * 100))
   els.musicVolume.style.setProperty('--value', String(Math.round(musicVolume * 100)))
   els.bellVolume.style.setProperty('--value', String(Math.round(bellVolume * 100)))
   els.soundButton.classList.toggle('is-muted', !musicEnabled && !bellEnabled)
-  els.soundLabel.textContent = musicEnabled && bellEnabled ? '音乐 · 钟声' : musicEnabled ? '音乐' : bellEnabled ? '钟声' : '静音'
+  els.soundLabel.textContent = musicEnabled && bellEnabled ? '音乐 · 秒针' : musicEnabled ? '音乐' : bellEnabled ? '秒针' : '静音'
 }
 
 function persistAudio(): void {
@@ -392,8 +392,8 @@ els.enterButton.addEventListener('click', async () => {
   els.enterLabel.textContent = '正在调好今夜的声音…'
   const ready = await startAudioFromGesture()
   els.body.dataset.audioReady = String(ready)
-  els.enterLabel.textContent = ready ? '音乐与钟声已就绪' : '无声进入今夜'
-  els.enterNote.textContent = ready ? '马德里钟声与原创配乐已就绪' : '声音文件未载入，仍可无声进入'
+  els.enterLabel.textContent = ready ? '配乐与秒针已就绪' : '无声进入今夜'
+  els.enterNote.textContent = ready ? '原创配乐与柔和秒针已就绪' : '声音文件未载入，仍可无声进入'
   await new Promise((resolve) => window.setTimeout(resolve, ready ? 240 : 650))
   entered = true
   els.body.dataset.entered = 'true'
@@ -412,12 +412,12 @@ function practiceIsSafe(now = Date.now()): boolean {
 
 function startPractice(): void {
   if (mode === 'real' && !practiceIsSafe()) {
-    showToast('零点就在眼前，正式钟声马上开始。')
+    showToast('零点就在眼前，正式仪式马上开始。')
     return
   }
   mode = 'practice'
   practiceTargetMs = Date.now() + PRACTICE_LEAD_MS + RUN_MS
-  showToast('先留三秒准备。接下来十二秒不用点击，只听钟声。')
+  showToast('先留三秒准备。接下来十二秒不用点击，跟着配乐和柔和秒针。')
   refresh()
 }
 
@@ -426,7 +426,7 @@ function exitPractice(preempted = false): void {
   mode = 'real'
   practiceTargetMs = null
   previousActiveIndex = null
-  if (preempted) showToast('零点钟声开始，正式仪式接管画面。')
+  if (preempted) showToast('零点仪式开始，正式画面接管。')
   refresh()
 }
 
@@ -490,14 +490,14 @@ function renderTimeBlock(state: RitualState, targetMs: number): void {
   if (state.phase === 'waiting') {
     const countdown = formatCountdown(state.msToStart)
     key = `waiting:${countdown.days}:${countdown.time}`
-    eyebrow = countdown.days > 0 ? `${countdown.days} 天 · 距离第一声钟` : 'LA CUENTA ATRÁS · 距离第一声钟'
+    eyebrow = countdown.days > 0 ? `${countdown.days} 天 · 距离零点前的十二秒` : 'La última noche del año'
     value = countdown.time
-    note = `${clockText(getRitualStart(targetMs))} · 每秒一声马德里钟`
+    note = `${clockText(getRitualStart(targetMs))} · 每秒一个愿望与柔和泛音`
   } else if (state.phase === 'armed') {
     key = `armed:${Math.ceil(state.msToStart / 1_000)}`
-    eyebrow = mode === 'practice' ? 'ENSAYO · 准备听钟声' : 'PREPARADOS · 把手放近一点'
+    eyebrow = mode === 'practice' ? 'Ensayo · 准备开始' : 'Preparados · 把手放近一点'
     value = shortCountdown(state.msToStart)
-    note = `${mode === 'practice' ? '三秒后' : clockText(getRitualStart(targetMs))} · 第一声钟响起`
+    note = `${mode === 'practice' ? '三秒后' : clockText(getRitualStart(targetMs))} · 第一个愿望亮起`
     valueClass = 'is-short'
   } else if (state.phase === 'live' && state.activeIndex !== null) {
     const number = pad2(state.activeIndex + 1)
@@ -510,17 +510,17 @@ function renderTimeBlock(state: RitualState, targetMs: number): void {
     wish = wishFor(state.activeIndex)
     note =
       mode === 'practice'
-        ? `第 ${number} 声钟 · 跟着这一秒，慢慢吃`
-        : `听，第 ${number} 声马德里钟 · 吃下这一颗`
+        ? `第 ${number} 秒 · 跟着这个泛音，慢慢吃`
+        : `听，第 ${number} 个柔和泛音 · 吃下这一颗`
   } else {
     const year = new Date(targetMs).getFullYear()
     key = `complete:${mode}:${year}`
     eyebrow = mode === 'practice' ? 'ENSAYO COMPLETO' : 'FELIZ AÑO NUEVO'
     value = mode === 'practice' ? 'FIN' : String(year)
-    wish = mode === 'practice' ? '钟声听完了' : '零点快乐'
+    wish = mode === 'practice' ? '十二秒走完了' : '零点快乐'
     note =
       mode === 'practice'
-        ? '正式仪式里，你只需要跟着钟声吃葡萄'
+        ? '正式仪式里，你只需要跟着配乐和秒针吃葡萄'
         : `${year} · 十二个愿望已经在零点亮起`
     valueClass = 'is-year'
   }
@@ -548,20 +548,20 @@ function renderTimeBlock(state: RitualState, targetMs: number): void {
 
 function instructionCopy(state: RitualState): string {
   if (mode === 'practice' && state.phase === 'armed') {
-    return '先留三秒准备。第一声钟响起后，不用点任何东西，跟着钟声就好。'
+    return '先留三秒准备。第一个愿望亮起后，不用点任何东西，跟着配乐和柔和秒针就好。'
   }
   if (state.phase === 'waiting') {
-    return '先写下十二个愿望。零点前十二秒，每秒一声马德里钟、一个愿望，你只管吃葡萄。'
+    return '先写下十二个愿望。零点前十二秒，每秒一个愿望与柔和泛音，你只管吃葡萄。'
   }
-  if (state.phase === 'armed') return '不要着急。第一声钟会在 23:59:48 准时响起。'
+  if (state.phase === 'armed') return '不要着急。第一秒会在 23:59:48 准时开始。'
   if (state.phase === 'live') {
     return state.activeIndex === 0
-      ? '第一声钟响了。吃下第一颗葡萄，听第一个愿望。'
-      : '钟声正在自己往下走。看着亮起的愿望，吃下这一颗葡萄。'
+      ? '第一个愿望亮了。吃下第一颗葡萄，听这一声柔和的泛音。'
+      : '十二秒正在自己往前走。看着亮起的愿望，吃下这一颗葡萄。'
   }
   return mode === 'practice'
-    ? '十二声钟已经听完。正式仪式时，仍然什么都不用点。'
-    : '零点到了。十二声钟、十二颗葡萄、十二个愿望，都在这一刻完成。'
+    ? '十二秒已经走完。正式仪式时，仍然什么都不用点。'
+    : '零点到了。十二颗葡萄、十二个愿望，都在这一刻完成。'
 }
 
 function updateControls(state: RitualState): void {
@@ -572,13 +572,13 @@ function updateControls(state: RitualState): void {
   if (mode === 'practice') {
     practiceLabel = '退出练习'
   } else if (state.phase === 'live') {
-    practiceLabel = '钟声进行中'
+    practiceLabel = '十二秒进行中'
     practiceDisabled = true
   } else if (!final && !practiceIsSafe()) {
-    practiceLabel = '钟声将至'
+    practiceLabel = '十二秒将至'
     practiceDisabled = true
   } else if (final) {
-    practiceLabel = '再听一遍钟声'
+    practiceLabel = '再听一遍'
   }
 
   const wishesLocked = mode === 'practice' || state.phase === 'live'
@@ -603,13 +603,13 @@ function updateControls(state: RitualState): void {
 function updateSessionInfo(state: RitualState): void {
   if (mode === 'practice') {
     setText(els.sessionKicker, 'ENSAYO · 练习场')
-    setText(els.sessionTime, '12 声钟')
+    setText(els.sessionTime, '12 秒')
     setText(els.sessionDate, '留 3 秒准备 · 不用点击')
     return
   }
   setText(
     els.sessionKicker,
-    state.phase === 'complete' ? 'LAS CAMPANADAS · 钟声已落' : state.phase === 'live' ? 'MEDIANOCHE · 正在发生' : 'PRÓXIMA CITA · 下一场',
+    state.phase === 'complete' ? 'FELIZ AÑO · 心愿已亮' : state.phase === 'live' ? 'MEDIANOCHE · 正在发生' : 'PRÓXIMA CITA · 下一场',
   )
   setText(els.sessionTime, clockText(getRitualStart(realTargetMs)))
   setText(els.sessionDate, `${formatters.night.format(new Date(realTargetMs - 1_000))} · ${formatters.zone}`)
@@ -621,11 +621,11 @@ function updateAnnouncement(state: RitualState): void {
   announcedKey = key
   let text = ''
   if (state.phase === 'armed') {
-    text = `${mode === 'practice' ? '练习即将开始' : '准备'}，第一声钟将在 ${Math.ceil(state.msToStart / 1_000)} 秒后响起`
+    text = `${mode === 'practice' ? '练习即将开始' : '准备'}，第一秒将在 ${Math.ceil(state.msToStart / 1_000)} 秒后开始`
   } else if (state.phase === 'live' && state.activeIndex !== null) {
-    text = `第 ${state.activeIndex + 1} 声钟。${wishFor(state.activeIndex)}`
+    text = `第 ${state.activeIndex + 1} 秒。${wishFor(state.activeIndex)}`
   } else if (state.phase === 'complete') {
-    text = mode === 'practice' ? '十二声钟练习完成' : '零点到了，十二声钟和十二个愿望已经完成，新年快乐'
+    text = mode === 'practice' ? '十二秒练习完成' : '零点到了，十二个愿望已经实现，新年快乐'
   }
   if (text) els.announcer.textContent = text
 }
@@ -681,13 +681,6 @@ function refresh(): void {
         ? (state.activeIndex + state.slotProgress) / GRAPE_COUNT
         : 0
   els.ruleProgress.style.transform = `scaleX(${overallProgress})`
-  scene.setState({
-    phase: state.phase,
-    activeIndex: state.phase === 'live' ? state.activeIndex : null,
-    progress: overallProgress,
-    practice: mode === 'practice',
-  })
-
   const activeChanged =
     state.phase === 'live' &&
     state.activeIndex !== null &&

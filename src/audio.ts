@@ -17,7 +17,7 @@ const LOOKAHEAD_MS = 20_000
 const CODA_START_BEFORE_TARGET_MS = 14_000
 const CODA_TAIL_MS = 8_000
 
-function audioUrls(name: 'noche' | 'medianoche' | 'campana'): string[] {
+function audioUrls(name: 'noche' | 'medianoche'): string[] {
   const ogg = window.document.createElement('audio').canPlayType('audio/ogg; codecs="opus"')
   const order = ogg ? ['ogg', 'mp3'] : ['mp3', 'ogg']
   return order.map((extension) => new URL(`audio/${name}.${extension}`, document.baseURI).href)
@@ -31,7 +31,7 @@ export class AudioDirector {
     musicVolume: 0.35,
     bellVolume: 0.8,
   }
-  private buffers: Partial<Record<'loop' | 'coda' | 'bell', AudioBuffer>> = {}
+  private buffers: Partial<Record<'loop' | 'coda', AudioBuffer>> = {}
   private loadPromise: Promise<boolean> | null = null
   private loopSource: AudioBufferSourceNode | null = null
   private loopGain: GainNode | null = null
@@ -48,7 +48,7 @@ export class AudioDirector {
   }
 
   get isReady(): boolean {
-    return Boolean(this.buffers.loop && this.buffers.coda && this.buffers.bell && this.loopSource)
+    return Boolean(this.buffers.loop && this.buffers.coda && this.loopSource)
   }
 
   get currentSettings(): AudioSettings {
@@ -99,8 +99,8 @@ export class AudioDirector {
   }
 
   previewBell(): void {
-    if (!this.context || !this.buffers.bell) return
-    this.playBell(this.context.currentTime + 0.015, 1, 1)
+    if (!this.context) return
+    this.playCue(this.context.currentTime + 0.015, 0)
   }
 
   /**
@@ -126,16 +126,11 @@ export class AudioDirector {
     state.slots.forEach((slot, index) => {
       const when = toContextTime(slot.startsAt)
       if (when < context.currentTime - 0.04 || slot.startsAt >= state.targetMs) return
-      this.playBell(
-        Math.max(context.currentTime + 0.012, when),
-        index % 3 === 0 ? 0.96 : 1 + (index % 3 - 1) * 0.025,
-        index === 0 ? 1 : 0.94,
-      )
+      this.playCue(Math.max(context.currentTime + 0.012, when), index)
     })
 
-    // The last bell is lower and rings through the midnight tail.
-    const midnightBellAt = Math.max(context.currentTime + 0.012, target)
-    this.playBell(midnightBellAt, 0.71, 1.16, 1.42)
+    // Midnight resolves into a soft felt-piano chord in the same key.
+    this.playMidnightChord(Math.max(context.currentTime + 0.012, target))
 
     if (!state.practice) {
       const codaStartsAt = toContextTime(state.targetMs - CODA_START_BEFORE_TARGET_MS)
@@ -147,9 +142,9 @@ export class AudioDirector {
       const firstFuture = Math.max(context.currentTime + 0.012, gate)
       this.duckGain.gain.cancelScheduledValues(context.currentTime)
       this.duckGain.gain.setTargetAtTime(1, context.currentTime, 0.06)
-      this.duckGain.gain.setTargetAtTime(0.36, Math.max(context.currentTime + 0.02, firstFuture - 0.08), 0.12)
-      this.duckGain.gain.setTargetAtTime(1.18, Math.max(context.currentTime + 0.04, target), 0.36)
-      this.duckGain.gain.setTargetAtTime(1, target + 1.3, 0.8)
+      this.duckGain.gain.setTargetAtTime(0.82, Math.max(context.currentTime + 0.02, firstFuture - 0.08), 0.16)
+      this.duckGain.gain.setTargetAtTime(1.06, Math.max(context.currentTime + 0.04, target), 0.5)
+      this.duckGain.gain.setTargetAtTime(1, target + 1.6, 0.9)
     }
 
     if (this.loopGain && !state.practice) {
@@ -173,12 +168,11 @@ export class AudioDirector {
 
     this.loadPromise = (async () => {
       try {
-        const [loop, coda, bell] = await Promise.all([
+        const [loop, coda] = await Promise.all([
           this.loadBuffer('noche'),
           this.loadBuffer('medianoche'),
-          this.loadBuffer('campana'),
         ])
-        this.buffers = { loop, coda, bell }
+        this.buffers = { loop, coda }
         this.createGraph()
         return true
       } catch {
@@ -189,7 +183,7 @@ export class AudioDirector {
     return this.loadPromise
   }
 
-  private async loadBuffer(name: 'noche' | 'medianoche' | 'campana'): Promise<AudioBuffer> {
+  private async loadBuffer(name: 'noche' | 'medianoche'): Promise<AudioBuffer> {
     const context = this.context
     if (!context) throw new Error('Audio is unavailable')
     let lastError: unknown
@@ -264,18 +258,47 @@ export class AudioDirector {
     })
   }
 
-  private playBell(when: number, rate: number, gainValue: number, durationScale = 1): void {
+  private playCue(when: number, index: number): void {
     const context = this.context
-    const buffer = this.buffers.bell
-    if (!context || !buffer || !this.bellMaster) return
-    const source = context.createBufferSource()
+    if (!context || !this.bellMaster) return
+    // D-major pentatonic harp harmonics. The pitches, soft attack and low-pass
+    // filter are chosen to sit inside the guitar/piano loop instead of cutting
+    // through it like a bronze clock strike.
+    const pitches = [293.66, 329.63, 369.99, 440, 493.88, 587.33]
+    const fundamental = pitches[index % pitches.length]
+    this.softTone(when, fundamental, 0.095, 0.92)
+    this.softTone(when + 0.008, fundamental * 2, 0.025, 0.58)
+  }
+
+  private playMidnightChord(when: number): void {
+    const notes = [146.83, 220, 293.66, 369.99, 440]
+    notes.forEach((note, index) => {
+      this.softTone(when + index * 0.025, note, 0.06 - index * 0.004, 2.7)
+    })
+  }
+
+  private softTone(
+    when: number,
+    frequency: number,
+    peak: number,
+    duration: number,
+  ): void {
+    const context = this.context
+    if (!context || !this.bellMaster) return
+    const oscillator = context.createOscillator()
     const gain = context.createGain()
-    source.buffer = buffer
-    source.playbackRate.value = rate
-    gain.gain.value = gainValue * 0.88
-    source.connect(gain).connect(this.bellMaster)
-    source.start(when)
-    source.stop(when + Math.min(buffer.duration * durationScale, buffer.duration) / rate + 0.08)
+    const filter = context.createBiquadFilter()
+    oscillator.type = 'sine'
+    oscillator.frequency.value = frequency
+    filter.type = 'lowpass'
+    filter.frequency.value = 1_450
+    filter.Q.value = 0.25
+    gain.gain.setValueAtTime(0.0001, when)
+    gain.gain.exponentialRampToValueAtTime(peak, when + 0.018)
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration)
+    oscillator.connect(filter).connect(gain).connect(this.bellMaster)
+    oscillator.start(when)
+    oscillator.stop(when + duration + 0.05)
   }
 
   private getContext(): AudioContext | null {
