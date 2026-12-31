@@ -1,0 +1,19 @@
+{
+  "name": "Doce · 零点前十二颗",
+  "short_name": "Doce",
+  "description": "在零点之前，刚好吃完十二颗葡萄。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1ecdf",
+  "theme_color": "#f1ecdf",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

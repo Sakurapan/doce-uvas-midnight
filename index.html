@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Doce：在 23:59:48 到 00:00:00 之间，每秒吃下一颗葡萄，在零点之前刚刚好吃完十二颗。"
+    />
+    <meta name="theme-color" content="#f1ecdf" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Doce · 零点前十二颗</title>
+  </head>
+  <body data-phase="waiting" data-mode="real" data-atmosphere="paper">
+    <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+    <div class="atmosphere" aria-hidden="true">
+      <span class="atmosphere__sun"></span>
+      <span class="atmosphere__shade"></span>
+      <span class="atmosphere__rule atmosphere__rule--one"></span>
+      <span class="atmosphere__rule atmosphere__rule--two"></span>
+    </div>
+
+    <a class="skip-link" href="#primary-action">跳到葡萄仪式</a>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Doce 零点前十二颗，返回首页">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M17.3 10.3C17.6 7.9 18.8 6 21 4.5" />
+          <path d="M17.5 10.4c2.2-3.1 5.6-3.8 8.6-2.6-1.3 3.3-4.6 5.1-8.6 2.6Z" />
+          <circle cx="12" cy="14.5" r="5.3" />
+          <circle cx="20.2" cy="16.4" r="5.2" />
+          <circle cx="14.2" cy="22.5" r="5.2" />
+          <circle cx="22" cy="24.2" r="4.6" />
+        </svg>
+        <span class="brand__name">Doce</span>
+        <span class="brand__rule" aria-hidden="true"></span>
+        <span class="brand__year" id="brand-year">2027</span>
+      </a>
+
+      <div class="practice-flag" id="practice-flag" hidden>
+        <span class="practice-flag__dot" aria-hidden="true"></span>
+        练习模式 · 不计入今晚
+      </div>
+
+      <nav class="top-actions" aria-label="页面设置">
+        <button class="text-button" id="practice-button" type="button">
+          <span id="practice-button-label">练习 12 秒</span>
+          <span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+        <span class="top-actions__divider" aria-hidden="true"></span>
+        <button
+          class="text-button sound-button"
+          id="sound-button"
+          type="button"
+          aria-pressed="false"
+        >
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="sound-label">声音 关</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="app">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="hero__overline">Las doce uvas · doce segundos</p>
+        <h1 id="page-title"><span>Doce</span></h1>
+        <p class="hero__translation">十二颗葡萄，十二秒钟</p>
+      </section>
+
+      <section class="ritual" aria-label="跨年吃葡萄仪式">
+        <p class="margin-note margin-note--left" aria-hidden="true">
+          <span>NOCHEVIEJA</span>
+          <span>31 · 12</span>
+        </p>
+
+        <div class="stage" id="stage">
+          <div class="dial" id="dial">
+            <div class="dial__track" aria-hidden="true">
+              <span class="dial__ticks"></span>
+              <span class="dial__ring dial__ring--outer"></span>
+              <span class="dial__ring dial__ring--inner"></span>
+              <span class="dial__crown"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="dial__progress" id="dial-progress" aria-hidden="true"></div>
+            <div class="grape-ring" id="grape-ring"></div>
+
+            <button class="primary-action" id="primary-action" type="button">
+              <span class="primary-action__eyebrow" id="primary-eyebrow">距离第一颗</span>
+              <span class="primary-action__value" id="primary-value">00:00:00</span>
+              <span class="primary-action__note" id="primary-note">正在校准今晚的时间</span>
+            </button>
+
+            <span class="bite-ring" id="bite-ring" aria-hidden="true"></span>
+          </div>
+
+          <div class="stage-feedback" id="stage-feedback" aria-hidden="true"></div>
+        </div>
+
+        <p class="margin-note margin-note--right" aria-hidden="true">
+          <span>UNA UVA</span>
+          <span>UN SEGUNDO</span>
+        </p>
+      </section>
+
+      <section class="console" aria-label="仪式状态">
+        <div class="console__session">
+          <span class="micro-label" id="session-kicker">下一场仪式</span>
+          <strong id="session-time">23:59:48</strong>
+          <span class="console__date" id="session-date">等待本地时间</span>
+        </div>
+
+        <div class="console__instruction">
+          <ol class="timeline" id="timeline" aria-label="十二颗葡萄进度"></ol>
+          <p id="instruction-text">每颗葡萄只停留一秒。整点之前，吃完十二颗。</p>
+        </div>
+
+        <div class="console__controls">
+          <button class="round-button" id="next-button" type="button" hidden>
+            <span>看下一年</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <button class="round-button round-button--primary" id="replay-button" type="button">
+            <span id="replay-label">先练习一次</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="announcer" aria-live="assertive" aria-atomic="true"></div>
+
+    <noscript>
+      <div class="noscript">这场十二秒的仪式需要启用 JavaScript。</div>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
