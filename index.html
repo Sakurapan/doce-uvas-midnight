@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Doce：在 23:59:48 到 00:00:00 之间，每秒吃下一颗葡萄，在零点之前刚刚好吃完十二颗。"
+      content="Doce：预先写下十二个愿望，在 23:59:48 到 00:00:00 之间，每秒听一声钟、吃一颗葡萄、亮出一个愿望。"
     />
     <meta name="theme-color" content="#f1ecdf" />
     <meta name="color-scheme" content="light dark" />
@@ -45,6 +45,11 @@
       </div>
 
       <nav class="top-actions" aria-label="页面设置">
+        <button class="text-button wish-button" id="wishes-button" type="button">
+          <span>愿望</span>
+          <span class="wish-count" id="wish-count">0/12</span>
+        </button>
+        <span class="top-actions__divider" aria-hidden="true"></span>
         <button class="text-button" id="practice-button" type="button">
           <span id="practice-button-label">练习 12 秒</span>
           <span class="button-arrow" aria-hidden="true">↗</span>
@@ -66,7 +71,7 @@
       <section class="hero" aria-labelledby="page-title">
         <p class="hero__overline">Las doce uvas · doce segundos</p>
         <h1 id="page-title"><span>Doce</span></h1>
-        <p class="hero__translation">十二颗葡萄，十二秒钟</p>
+        <p class="hero__translation">十二颗葡萄，十二个愿望，十二秒钟</p>
       </section>
 
       <section class="ritual" aria-label="跨年吃葡萄仪式">
@@ -84,15 +89,15 @@
               <span class="dial__crown"><i></i><i></i><i></i><i></i></span>
             </div>
             <div class="dial__progress" id="dial-progress" aria-hidden="true"></div>
-            <div class="grape-ring" id="grape-ring"></div>
+            <div class="grape-ring" id="grape-ring" role="list" aria-label="十二颗葡萄"></div>
 
-            <button class="primary-action" id="primary-action" type="button">
+            <div class="primary-action" id="primary-action">
               <span class="primary-action__eyebrow" id="primary-eyebrow">距离第一颗</span>
               <span class="primary-action__value" id="primary-value">00:00:00</span>
               <span class="primary-action__note" id="primary-note">正在校准今晚的时间</span>
-            </button>
+            </div>
 
-            <span class="bite-ring" id="bite-ring" aria-hidden="true"></span>
+            <span class="bell-wave" id="bell-wave" aria-hidden="true"></span>
           </div>
 
           <div class="stage-feedback" id="stage-feedback" aria-hidden="true"></div>
@@ -113,7 +118,7 @@
 
         <div class="console__instruction">
           <ol class="timeline" id="timeline" aria-label="十二颗葡萄进度"></ol>
-          <p id="instruction-text">每颗葡萄只停留一秒。整点之前，吃完十二颗。</p>
+          <p id="instruction-text">每秒一声钟、一个愿望。你只需要跟着钟声吃葡萄。</p>
         </div>
 
         <div class="console__controls">
@@ -121,13 +126,44 @@
             <span>看下一年</span>
             <span aria-hidden="true">↻</span>
           </button>
-          <button class="round-button round-button--primary" id="replay-button" type="button">
-            <span id="replay-label">先练习一次</span>
+          <button class="round-button round-button--primary" id="wishes-cta" type="button">
+            <span id="wishes-cta-label">写下十二个愿望</span>
             <span aria-hidden="true">↗</span>
           </button>
         </div>
       </section>
     </main>
+
+    <dialog class="wish-dialog" id="wish-dialog" aria-labelledby="wish-dialog-title">
+      <form class="wish-editor" id="wish-form">
+        <header class="wish-editor__header">
+          <div>
+            <span class="micro-label">Deseos · 仅保存在本机</span>
+            <h2 id="wish-dialog-title">写下十二个愿望</h2>
+          </div>
+          <button class="dialog-close" id="wish-close" type="button" aria-label="关闭愿望簿">
+            <span></span><span></span>
+          </button>
+        </header>
+
+        <div class="wish-editor__intro">
+          <p>
+            零点前的十二秒里，每响一声钟，就会亮起一个愿望。可以全部写完，也可以只写此刻最想记住的那一个。
+          </p>
+          <span id="wish-editor-count">已写 0 / 12</span>
+        </div>
+
+        <div class="wish-fields" id="wish-fields"></div>
+
+        <footer class="wish-editor__footer">
+          <span>愿望只留在这台设备上，不会上传。</span>
+          <button class="round-button round-button--primary" id="wish-save" type="submit">
+            <span>收好十二个愿望</span>
+            <span aria-hidden="true">✓</span>
+          </button>
+        </footer>
+      </form>
+    </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="announcer" aria-live="assertive" aria-atomic="true"></div>

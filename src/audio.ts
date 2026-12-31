@@ -1,9 +1,28 @@
+const BELL_NOTES = [
+  261.63,
+  293.66,
+  329.63,
+  349.23,
+  392,
+  440,
+  493.88,
+  523.25,
+  587.33,
+  659.25,
+  698.46,
+  783.99,
+]
+
 export class SoundEngine {
   private context: AudioContext | null = null
   private enabled = false
 
   get isEnabled(): boolean {
     return this.enabled
+  }
+
+  get isAwake(): boolean {
+    return this.context?.state === 'running'
   }
 
   async setEnabled(enabled: boolean): Promise<void> {
@@ -18,7 +37,7 @@ export class SoundEngine {
       try {
         await context.resume()
       } catch {
-        // A later pointer gesture will retry. Visual feedback never depends on audio.
+        // Browser autoplay rules require one gesture. A later pointer retries.
       }
     }
   }
@@ -29,56 +48,23 @@ export class SoundEngine {
     if (context?.state === 'suspended') await context.resume().catch(() => undefined)
   }
 
-  tick(index: number): void {
-    if (!this.enabled) return
-    const lift = 1 + (index % 3) * 0.035
-    this.tone(520 * lift, 0.036, 'sine', 0.025)
-    this.tone(1_060 * lift, 0.024, 'triangle', 0.008)
+  ring(index: number): void {
+    if (!this.enabled || !this.isAwake) return
+    const frequency = BELL_NOTES[index % BELL_NOTES.length]
+    this.strike(frequency, 1.35, 0.09)
+    this.strike(frequency / 2, 1.05, 0.025)
   }
 
-  chomp(index: number): void {
-    if (!this.enabled) return
-    const context = this.getContext()
-    if (!context) return
-
-    const duration = 0.095
-    const frames = Math.floor(context.sampleRate * duration)
-    const buffer = context.createBuffer(1, frames, context.sampleRate)
-    const data = buffer.getChannelData(0)
-    for (let frame = 0; frame < frames; frame += 1) {
-      const progress = frame / frames
-      const envelope = Math.pow(1 - progress, 2.8)
-      data[frame] = (Math.random() * 2 - 1) * envelope
-    }
-
-    const noise = context.createBufferSource()
-    noise.buffer = buffer
-    const filter = context.createBiquadFilter()
-    filter.type = 'bandpass'
-    filter.frequency.value = 880 + (index % 4) * 110
-    filter.Q.value = 1.1
-    const gain = context.createGain()
-    gain.gain.setValueAtTime(0.085, context.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration)
-    noise.connect(filter).connect(gain).connect(context.destination)
-    noise.start()
-
-    this.tone(138 - index * 2.6, 0.085, 'sine', 0.05)
-  }
-
-  reject(): void {
-    if (!this.enabled) return
-    this.tone(118, 0.06, 'sine', 0.028)
-  }
-
-  celebrate(): void {
-    if (!this.enabled) return
-    const notes = [261.63, 329.63, 392, 523.25, 659.25]
-    notes.forEach((note, index) => {
-      this.tone(note, 2.6, index < 2 ? 'sine' : 'triangle', 0.038, index * 0.055)
-      this.tone(note / 2, 3.2, 'sine', 0.018, index * 0.045)
+  midnight(): void {
+    if (!this.enabled || !this.isAwake) return
+    const chord = [130.81, 196, 261.63, 392, 523.25]
+    chord.forEach((frequency, index) => {
+      this.strike(frequency, 3.6 - index * 0.18, 0.052, index * 0.035)
     })
-    window.setTimeout(() => this.tone(1_046.5, 1.8, 'sine', 0.02), 260)
+  }
+
+  preview(): void {
+    this.ring(0)
   }
 
   private getContext(): AudioContext | null {
@@ -91,25 +77,44 @@ export class SoundEngine {
     return this.context
   }
 
-  private tone(
-    frequency: number,
+  /**
+   * A small inharmonic additive bell. Each partial decays at a different rate,
+   * which gives every second a clear strike followed by a short natural tail.
+   */
+  private strike(
+    fundamental: number,
     duration: number,
-    type: OscillatorType,
     volume: number,
     delay = 0,
   ): void {
     const context = this.getContext()
     if (!context) return
-    const startsAt = context.currentTime + delay
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-    oscillator.type = type
-    oscillator.frequency.setValueAtTime(frequency, startsAt)
-    gain.gain.setValueAtTime(0.0001, startsAt)
-    gain.gain.exponentialRampToValueAtTime(volume, startsAt + 0.015)
-    gain.gain.exponentialRampToValueAtTime(0.0001, startsAt + duration)
-    oscillator.connect(gain).connect(context.destination)
-    oscillator.start(startsAt)
-    oscillator.stop(startsAt + duration + 0.04)
+    const now = context.currentTime + delay
+    const partials = [
+      { ratio: 1, gain: 1, decay: 1 },
+      { ratio: 2.01, gain: 0.48, decay: 0.72 },
+      { ratio: 2.76, gain: 0.31, decay: 0.54 },
+      { ratio: 4.07, gain: 0.17, decay: 0.36 },
+      { ratio: 5.43, gain: 0.09, decay: 0.25 },
+    ]
+
+    for (const partial of partials) {
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      oscillator.type = 'sine'
+      oscillator.frequency.setValueAtTime(fundamental * partial.ratio, now)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(0.0002, volume * partial.gain),
+        now + 0.006,
+      )
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + Math.max(0.12, duration * partial.decay),
+      )
+      oscillator.connect(gain).connect(context.destination)
+      oscillator.start(now)
+      oscillator.stop(now + duration * partial.decay + 0.04)
+    }
   }
 }

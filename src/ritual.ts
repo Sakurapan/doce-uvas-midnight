@@ -4,15 +4,8 @@ export const RUN_MS = GRAPE_COUNT * SLOT_MS
 export const ARM_LEAD_MS = 60_000
 export const PRACTICE_LEAD_MS = 3_000
 
-export type RitualPhase =
-  | 'waiting'
-  | 'armed'
-  | 'live'
-  | 'holding'
-  | 'complete'
-  | 'missed'
-
-export type SlotState = 'upcoming' | 'active' | 'eaten' | 'missed'
+export type RitualPhase = 'waiting' | 'armed' | 'live' | 'complete'
+export type SlotState = 'upcoming' | 'active' | 'complete'
 
 export interface Slot {
   index: number
@@ -25,30 +18,12 @@ export interface Slot {
 export interface RitualState {
   phase: RitualPhase
   activeIndex: number | null
-  eatenCount: number
-  missedCount: number
-  remainingCount: number
-  canStillComplete: boolean
+  completedCount: number
   msToStart: number
   msToMidnight: number
   slotProgress: number
   slots: Slot[]
 }
-
-export type AcceptanceReason =
-  | 'accepted'
-  | 'too-early'
-  | 'not-current'
-  | 'already-eaten'
-  | 'ended'
-
-export interface Acceptance {
-  accepted: boolean
-  reason: AcceptanceReason
-  slotIndex: number | null
-}
-
-export type AcceptedSlots = ReadonlySet<number>
 
 /**
  * The next Gregorian new year at 00:00 in the device's local time zone.
@@ -63,10 +38,10 @@ export function getRitualStart(targetMs: number): number {
   return targetMs - RUN_MS
 }
 
-export function getSlotWindow(targetMs: number, index: number): {
-  startsAt: number
-  endsAt: number
-} {
+export function getSlotWindow(
+  targetMs: number,
+  index: number,
+): { startsAt: number; endsAt: number } {
   if (!Number.isInteger(index) || index < 0 || index >= GRAPE_COUNT) {
     throw new RangeError(`Grape index must be an integer from 0 to ${GRAPE_COUNT - 1}`)
   }
@@ -82,38 +57,10 @@ export function getSlotIndexAt(targetMs: number, nowMs: number): number | null {
 }
 
 /**
- * Accepts a timestamp only once for the one-second grape it belongs to.
- * Earlier missed grapes never unlock a catch-up tap.
+ * The ritual is driven entirely by wall-clock time. There are no taps to
+ * validate: every elapsed second completes its grape and opens the next one.
  */
-export function evaluateAcceptance(
-  targetMs: number,
-  accepted: AcceptedSlots,
-  nowMs: number,
-): Acceptance {
-  if (nowMs >= targetMs) {
-    return { accepted: false, reason: 'ended', slotIndex: null }
-  }
-
-  const slotIndex = getSlotIndexAt(targetMs, nowMs)
-  if (slotIndex === null) {
-    return { accepted: false, reason: 'too-early', slotIndex: null }
-  }
-
-  if (accepted.has(slotIndex)) {
-    return { accepted: false, reason: 'already-eaten', slotIndex }
-  }
-
-  return { accepted: true, reason: 'accepted', slotIndex }
-}
-
-export function getRitualState(
-  targetMs: number,
-  accepted: AcceptedSlots,
-  nowMs: number,
-): RitualState {
-  const validAccepted = new Set(
-    [...accepted].filter((index) => Number.isInteger(index) && index >= 0 && index < GRAPE_COUNT),
-  )
+export function getRitualState(targetMs: number, nowMs: number): RitualState {
   const ritualStart = getRitualStart(targetMs)
   const activeIndex = getSlotIndexAt(targetMs, nowMs)
   const ended = nowMs >= targetMs
@@ -122,10 +69,8 @@ export function getRitualState(
     const window = getSlotWindow(targetMs, index)
     let state: SlotState
 
-    if (validAccepted.has(index)) {
-      state = 'eaten'
-    } else if (nowMs >= window.endsAt) {
-      state = 'missed'
+    if (ended || nowMs >= window.endsAt) {
+      state = 'complete'
     } else if (nowMs >= window.startsAt) {
       state = 'active'
     } else {
@@ -140,14 +85,9 @@ export function getRitualState(
     }
   })
 
-  const eatenCount = validAccepted.size
-  const missedCount = slots.filter((slot) => slot.state === 'missed').length
-
   let phase: RitualPhase
   if (ended) {
-    phase = eatenCount === GRAPE_COUNT ? 'complete' : 'missed'
-  } else if (eatenCount === GRAPE_COUNT) {
-    phase = 'holding'
+    phase = 'complete'
   } else if (nowMs >= ritualStart) {
     phase = 'live'
   } else if (nowMs >= ritualStart - ARM_LEAD_MS) {
@@ -168,10 +108,7 @@ export function getRitualState(
   return {
     phase,
     activeIndex,
-    eatenCount,
-    missedCount,
-    remainingCount: GRAPE_COUNT - eatenCount,
-    canStillComplete: missedCount === 0 && eatenCount <= GRAPE_COUNT,
+    completedCount: ended ? GRAPE_COUNT : activeIndex ?? 0,
     msToStart: Math.max(0, ritualStart - nowMs),
     msToMidnight: Math.max(0, targetMs - nowMs),
     slotProgress,

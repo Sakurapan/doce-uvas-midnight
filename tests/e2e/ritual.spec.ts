@@ -11,7 +11,7 @@ async function installClock(page: Page, time: Date): Promise<void> {
   await page.clock.pauseAt(time)
 }
 
-test('auto-starts at 23:59:48 and completes twelve grapes before midnight', async ({
+test('a silent 12-second sequence advances on its own and rings each second', async ({
   page,
 }) => {
   await installClock(page, atOffset(14_000))
@@ -29,73 +29,101 @@ test('auto-starts at 23:59:48 and completes twelve grapes before midnight', asyn
       'aria-label',
       new RegExp(`第 ${index + 1} 颗葡萄，现在`),
     )
-    await page.locator('.grape.is-active').click({ force: true })
-    await expect(page.locator('.grape.is-eaten')).toHaveCount(index + 1)
+    await expect(page.locator('#stage')).toHaveAttribute('data-toll', String(index + 1))
+    await expect(page.locator('#primary-eyebrow')).toContainText(`第 ${String(index + 1).padStart(2, '0')} 个愿望`)
   }
 
-  // All twelve are eaten during 23:59:59, but celebration waits for midnight.
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'holding')
-  await expect(page.locator('body')).toHaveAttribute('data-atmosphere', 'twilight')
-  await expect(page.locator('#primary-value')).toHaveText('12/12')
-
+  // No clicks happen anywhere in this test. The final bell opens at midnight.
+  await expect(page.locator('.grape.is-eaten')).toHaveCount(11)
   await page.clock.fastForward(1_000)
   await expect(page.locator('body')).toHaveAttribute('data-phase', 'complete')
   await expect(page.locator('body')).toHaveAttribute('data-atmosphere', 'midnight')
-  await expect(page.locator('#primary-eyebrow')).toHaveText('Feliz año nuevo')
-  await expect(page.locator('#primary-note')).toContainText('2027')
+  await expect(page.locator('#stage')).toHaveAttribute('data-toll', 'midnight')
+  await expect(page.locator('#primary-value')).toHaveText('零点快乐')
+  await expect(page.locator('.grape.is-eaten')).toHaveCount(12)
 })
 
-test('never catches up a missed second and ends honestly at midnight', async ({ page }) => {
-  await installClock(page, atOffset(12_500))
-  await page.goto('/')
-  await page.clock.fastForward(2_500)
-
-  // Slots 01 and 02 are already missed; only the currently lit slot 03 can count.
-  await page.locator('.grape.is-active').click({ force: true })
-  await expect(page.locator('.grape.is-eaten')).toHaveCount(1)
-  await expect(page.locator('.grape.is-missed')).toHaveCount(2)
-  await page.clock.fastForward(10_000)
-
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'missed')
-  await expect(page.locator('#primary-value')).toHaveText('1/12')
-  await expect(page.locator('#primary-note')).toContainText('错过的 11 秒不补')
-})
-
-test('restores an in-progress real attempt after a reload', async ({ page }) => {
-  await installClock(page, atOffset(12_000))
-  await page.goto('/')
-  await page.locator('.grape.is-active').click({ force: true })
-  await expect(page.locator('.grape.is-eaten')).toHaveCount(1)
-
-  await page.reload()
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'live')
-  await expect(page.locator('.grape.is-eaten')).toHaveCount(1)
-  await page.clock.fastForward(1_000)
-  await expect(page.locator('.grape.is-active')).toHaveAttribute(
-    'aria-label',
-    /第 2 颗葡萄，现在/,
-  )
-})
-
-test('keeps practice isolated, repeatable and clearly labelled', async ({ page }) => {
+test('writing wishes happens before midnight and survives a reload', async ({ page }) => {
   await installClock(page, new Date('2026-12-31T02:00:00.000Z'))
   await page.goto('/')
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'waiting')
 
-  await page.locator('#primary-action').click()
-  await expect(page.locator('#stage-feedback')).toContainText('还没到 23:59:48')
+  await expect(page.locator('#wish-count')).toHaveText('0/12')
+  await page.locator('#wishes-button').click()
+  await expect(page.locator('#wish-dialog')).toBeVisible()
+  await page.locator('#wish-0').fill('家人平安健康')
+  await page.locator('#wish-1').fill('所爱之人常伴左右')
+  await expect(page.locator('#wish-editor-count')).toHaveText('已写 2 / 12')
+  await page.locator('#wish-save').click()
+
+  await expect(page.locator('#wish-dialog')).not.toBeVisible()
+  await expect(page.locator('#wish-count')).toHaveText('2/12')
+  await expect(page.locator('#wishes-cta-label')).toHaveText('继续写愿望 · 2/12')
+
+  await page.reload()
+  await expect(page.locator('#wish-count')).toHaveText('2/12')
+  await page.locator('#wishes-button').click()
+  await expect(page.locator('#wish-0')).toHaveValue('家人平安健康')
+  await expect(page.locator('#wish-1')).toHaveValue('所爱之人常伴左右')
+})
+
+test('practice shows saved wishes automatically without accepting any clicks', async ({
+  page,
+}) => {
+  await installClock(page, new Date('2026-12-31T02:00:00.000Z'))
+  await page.goto('/')
+  await page.locator('#wishes-button').click()
+  await page.locator('#wish-0').fill('愿新的一年平安顺遂')
+  await page.locator('#wish-1').fill('愿每件小事都有回音')
+  await page.locator('#wish-save').click()
 
   await page.locator('#practice-button').click()
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'practice')
   await expect(page.locator('#practice-flag')).toBeVisible()
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'armed')
-  await page.clock.fastForward(3_000)
+  await page.clock.fastForward(3_010)
   await expect(page.locator('body')).toHaveAttribute('data-phase', 'live')
   await expect(page.locator('body')).toHaveAttribute('data-atmosphere', 'paper')
-  await page.locator('.grape.is-active').click({ force: true })
+  await expect(page.locator('#primary-value')).toHaveText('愿新的一年平安顺遂')
+  await expect(page.locator('#stage')).toHaveAttribute('data-toll', '1')
 
+  await page.clock.fastForward(1_000)
+  await expect(page.locator('#primary-value')).toHaveText('愿每件小事都有回音')
   await page.locator('#practice-button').click()
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'real')
   await expect(page.locator('body')).toHaveAttribute('data-phase', 'waiting')
-  await expect(page.locator('.grape.is-eaten')).toHaveCount(0)
+})
+
+test('opening late joins the current second and never creates a missed result', async ({
+  page,
+}) => {
+  await installClock(page, atOffset(7_500))
+  await page.goto('/')
+
+  // Four complete seconds have passed; the fifth is active immediately.
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'live')
+  await expect(page.locator('.grape.is-eaten')).toHaveCount(4)
+  await expect(page.locator('.grape.is-active')).toHaveAttribute(
+    'aria-label',
+    /第 5 颗葡萄，现在/,
+  )
+  await expect(page.locator('#stage')).toHaveAttribute('data-toll', '5')
+
+  await page.clock.fastForward(7_500)
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'complete')
+  await expect(page.locator('.grape.is-eaten')).toHaveCount(12)
+  await expect(page.locator('#grape-ring button')).toHaveCount(0)
+})
+
+test('sound is enabled by default and the first touch wakes the bell engine', async ({
+  page,
+}) => {
+  await installClock(page, new Date('2026-12-31T02:00:00.000Z'))
+  await page.goto('/')
+
+  await expect(page.locator('#sound-button')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#sound-label')).toContainText(/轻触启用钟声|钟声 开/)
+  await page.locator('#sound-button').click()
+  await expect(page.locator('#sound-label')).toHaveText('钟声 开')
+  await page.locator('#sound-button').click()
+  await expect(page.locator('#sound-label')).toHaveText('钟声 关')
+  await expect(page.locator('#sound-button')).toHaveAttribute('aria-pressed', 'false')
 })

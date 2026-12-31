@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   GRAPE_COUNT,
-  evaluateAcceptance,
   formatCountdown,
   getNextNewYearMidnight,
   getRitualState,
@@ -45,78 +44,46 @@ describe('the twelve one-second windows', () => {
     [START + 1_000, 1],
     [TARGET - 1, 11],
     [TARGET, null],
-  ])('maps %s to its exact slot', (time, index) => {
-    const state = getRitualState(TARGET, new Set(), time)
-    if (index === null) {
-      expect(state.activeIndex).toBeNull()
-    } else {
-      expect(state.activeIndex).toBe(index)
-    }
+  ])('maps %s to its exact second', (time, index) => {
+    expect(getRitualState(TARGET, time).activeIndex).toBe(index)
   })
 })
 
-describe('acceptance', () => {
-  it('accepts exactly one tap in every window', () => {
-    for (let index = 0; index < GRAPE_COUNT; index += 1) {
-      const timestamp = START + index * 1_000 + 450
-      expect(evaluateAcceptance(TARGET, new Set(), timestamp)).toEqual({
-        accepted: true,
-        reason: 'accepted',
-        slotIndex: index,
-      })
-    }
+describe('automatic progression', () => {
+  it('stays waiting, arms for the final minute, then goes live on its own', () => {
+    expect(getRitualState(TARGET, TARGET - 120_000).phase).toBe('waiting')
+    expect(getRitualState(TARGET, TARGET - 60_000).phase).toBe('armed')
+    expect(getRitualState(TARGET, TARGET - 12_000).phase).toBe('live')
   })
 
-  it('rejects early, duplicate, future and post-midnight taps', () => {
-    expect(evaluateAcceptance(TARGET, new Set(), START - 1).reason).toBe('too-early')
-    expect(evaluateAcceptance(TARGET, new Set([2]), START + 2_100).reason).toBe(
-      'already-eaten',
-    )
-    expect(evaluateAcceptance(TARGET, new Set(), TARGET).reason).toBe('ended')
+  it('completes each grape when its second ends without any input', () => {
+    const first = getRitualState(TARGET, START + 100)
+    expect(first.slots[0].state).toBe('active')
+    expect(first.completedCount).toBe(0)
+
+    const second = getRitualState(TARGET, START + 1_100)
+    expect(second.slots[0].state).toBe('complete')
+    expect(second.slots[1].state).toBe('active')
+    expect(second.completedCount).toBe(1)
   })
 
-  it('does not allow a missed grape to be caught up later', () => {
-    const accepted = new Set<number>()
-    expect(evaluateAcceptance(TARGET, accepted, START + 100)).toMatchObject({
-      accepted: true,
-      slotIndex: 0,
-    })
-    accepted.add(0)
-    expect(evaluateAcceptance(TARGET, accepted, START + 2_200)).toMatchObject({
-      accepted: true,
-      slotIndex: 2,
-    })
-    expect(getRitualState(TARGET, accepted, START + 2_200).slots[1].state).toBe('missed')
-  })
-})
-
-describe('phases and completion', () => {
-  it('stays waiting, arms for the final minute, then goes live', () => {
-    expect(getRitualState(TARGET, new Set(), TARGET - 120_000).phase).toBe('waiting')
-    expect(getRitualState(TARGET, new Set(), TARGET - 60_000).phase).toBe('armed')
-    expect(getRitualState(TARGET, new Set(), TARGET - 12_000).phase).toBe('live')
+  it('opens directly on the correct second when the page is opened late', () => {
+    const state = getRitualState(TARGET, START + 7_250)
+    expect(state.activeIndex).toBe(7)
+    expect(state.slots.slice(0, 7).every((slot) => slot.state === 'complete')).toBe(true)
+    expect(state.slots[7].state).toBe('active')
+    expect(state.completedCount).toBe(7)
   })
 
-  it('holds all twelve before midnight and only completes at midnight', () => {
-    const all = new Set(Array.from({ length: GRAPE_COUNT }, (_, index) => index))
-    expect(getRitualState(TARGET, all, TARGET - 1).phase).toBe('holding')
-    expect(getRitualState(TARGET, all, TARGET).phase).toBe('complete')
-  })
+  it('finishes the full sequence at midnight with no missed outcome', () => {
+    const before = getRitualState(TARGET, TARGET - 1)
+    expect(before.phase).toBe('live')
+    expect(before.slots[11].state).toBe('active')
 
-  it('shows missed at midnight when even one slot is absent', () => {
-    const eleven = new Set(Array.from({ length: 11 }, (_, index) => index))
-    const state = getRitualState(TARGET, eleven, TARGET)
-    expect(state.phase).toBe('missed')
-    expect(state.eatenCount).toBe(11)
-    expect(state.missedCount).toBe(1)
-  })
-
-  it('keeps a failed run live so remaining grapes can still be eaten', () => {
-    const state = getRitualState(TARGET, new Set([0]), START + 2_100)
-    expect(state.phase).toBe('live')
-    expect(state.activeIndex).toBe(2)
-    expect(state.canStillComplete).toBe(false)
-    expect(state.missedCount).toBe(1)
+    const midnight = getRitualState(TARGET, TARGET)
+    expect(midnight.phase).toBe('complete')
+    expect(midnight.completedCount).toBe(GRAPE_COUNT)
+    expect(midnight.slots.every((slot) => slot.state === 'complete')).toBe(true)
   })
 })
 

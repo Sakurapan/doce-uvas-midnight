@@ -365,6 +365,28 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   transform: translate(2px, -2px);
 }
 
+.wish-button {
+  gap: 7px;
+}
+
+.wish-count {
+  min-width: 27px;
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 7px;
+  text-align: center;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.wish-button.is-complete .wish-count {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
 .sound-bars {
   display: inline-flex;
   align-items: center;
@@ -400,6 +422,10 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
 
 .sound-button.is-on .sound-bars i:nth-child(3) {
   animation-delay: -510ms;
+}
+
+.sound-button.needs-gesture {
+  color: var(--accent);
 }
 
 .practice-flag {
@@ -660,7 +686,7 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  cursor: pointer;
+  cursor: default;
   transform: rotate(var(--angle)) translateY(calc(-1 * var(--orbit)))
     rotate(var(--counter-angle)) scale(var(--grape-scale));
   transform-origin: center;
@@ -844,27 +870,8 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   color: color-mix(in srgb, var(--glow) 75%, var(--muted));
 }
 
-.grape.is-eaten .grape__caption,
-.grape.is-missed .grape__caption {
+.grape.is-eaten .grape__caption {
   opacity: 0.76;
-}
-
-.grape.is-missed {
-  --grape-scale: 0.92;
-  filter: grayscale(0.7);
-}
-
-.grape.is-missed .grape__fruit {
-  border: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent);
-  background: transparent;
-  box-shadow: none;
-  opacity: 0.3;
-}
-
-.grape.is-missed .grape__shine,
-.grape.is-missed .grape__depth,
-.grape.is-missed .grape__leaf {
-  opacity: 0;
 }
 
 .primary-action {
@@ -908,25 +915,6 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   pointer-events: none;
 }
 
-.primary-action.is-actionable {
-  border-color: color-mix(in srgb, var(--glow) 62%, transparent);
-  cursor: pointer;
-  box-shadow:
-    0 0 0 8px color-mix(in srgb, var(--glow) 7%, transparent),
-    0 0 46px color-mix(in srgb, var(--glow) 23%, transparent),
-    inset 0 0 28px color-mix(in srgb, var(--glow) 8%, transparent);
-}
-
-.primary-action.is-actionable:hover {
-  background-color: color-mix(in srgb, var(--glow) 9%, var(--surface));
-}
-
-.primary-action.is-actionable:active {
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--glow) 10%, transparent),
-    0 0 24px color-mix(in srgb, var(--glow) 26%, transparent);
-}
-
 .primary-action__eyebrow {
   position: relative;
   max-width: 96%;
@@ -956,16 +944,33 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   letter-spacing: -0.075em;
 }
 
-.primary-action__value.is-action {
-  color: var(--glow);
-  font-size: clamp(42px, 7vw, 82px);
-  font-weight: 400;
-  text-shadow: 0 0 22px color-mix(in srgb, var(--glow) 44%, transparent);
+.primary-action__value.is-wish {
+  max-width: 96%;
+  margin: 0.16em 0 0.13em;
+  color: var(--ink);
+  font: 600 clamp(16px, 1.85vw, 23px) / 1.28 var(--display), 'Songti SC', serif;
+  letter-spacing: 0.015em;
+  white-space: normal;
+  text-wrap: balance;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--glow) 16%, transparent);
 }
 
-.primary-action__value.is-score {
-  font-size: clamp(35px, 5.6vw, 67px);
-  letter-spacing: -0.06em;
+.primary-action__value.is-long-wish {
+  font-size: clamp(13px, 1.48vw, 18px);
+  line-height: 1.35;
+}
+
+.primary-action__value.is-very-long-wish {
+  font-size: clamp(11px, 1.2vw, 15px);
+  line-height: 1.4;
+}
+
+.primary-action__value.is-finish {
+  margin: 0.22em 0 0.14em;
+  color: var(--glow);
+  font: 500 clamp(29px, 4vw, 48px) / 1 'Songti SC', var(--display), serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--glow) 36%, transparent);
 }
 
 .primary-action__note {
@@ -977,7 +982,7 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   text-wrap: balance;
 }
 
-.bite-ring {
+.bell-wave {
   position: absolute;
   z-index: 3;
   top: 50%;
@@ -991,8 +996,28 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   pointer-events: none;
 }
 
-.stage.is-biting .bite-ring {
-  animation: bite-ring 400ms ease-out;
+.bell-wave::before,
+.bell-wave::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--glow);
+  border-radius: 50%;
+  content: '';
+}
+
+.bell-wave::after {
+  inset: -12%;
+  opacity: 0.48;
+}
+
+.stage.is-tolling .bell-wave {
+  animation: bell-wave 850ms ease-out;
+}
+
+.stage.is-tolling .dial::before {
+  box-shadow:
+    0 18px 55px color-mix(in srgb, var(--glow) 13%, transparent),
+    inset 0 0 55px color-mix(in srgb, var(--glow) 13%, transparent);
 }
 
 .stage-feedback {
@@ -1139,11 +1164,6 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   animation: timeline-pulse 760ms ease-in-out infinite alternate;
 }
 
-.timeline li.is-missed i {
-  background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 4px);
-  opacity: 0.5;
-}
-
 .console__instruction p {
   margin: 0;
   overflow: hidden;
@@ -1238,6 +1258,215 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
   opacity: 1;
 }
 
+body:has(.wish-dialog[open]) {
+  overflow: hidden;
+}
+
+.wish-dialog {
+  width: min(calc(100vw - 32px), 760px);
+  max-width: none;
+  max-height: min(90dvh, 860px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 0, color-mix(in srgb, #fff 46%, transparent), transparent 31%),
+    var(--surface-solid);
+  box-shadow: 0 32px 100px rgba(20, 10, 18, 0.34);
+  color: var(--ink);
+}
+
+.wish-dialog::backdrop {
+  background: rgba(18, 12, 18, 0.66);
+  backdrop-filter: blur(8px) saturate(0.8);
+}
+
+.wish-dialog[open] {
+  animation: dialog-arrive 420ms var(--ease-out);
+}
+
+.wish-editor {
+  display: flex;
+  height: min(84dvh, 800px);
+  flex-direction: column;
+}
+
+.wish-editor__header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 29px 34px 20px;
+}
+
+.wish-editor__header h2 {
+  margin: 7px 0 0;
+  font: 500 clamp(28px, 3.4vw, 42px) / 1 var(--display), 'Songti SC', serif;
+  letter-spacing: -0.025em;
+}
+
+.dialog-close {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    transform 220ms var(--ease-out);
+}
+
+.dialog-close:hover {
+  transform: rotate(5deg);
+  border-color: var(--accent);
+}
+
+.dialog-close span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+}
+
+.dialog-close span:first-child {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.dialog-close span:last-child {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.wish-editor__intro {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin: 0 34px;
+  padding: 0 0 19px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wish-editor__intro p {
+  max-width: 530px;
+  margin: 0;
+  color: var(--ink-soft);
+  font: 400 11px/1.75 var(--sans);
+  letter-spacing: 0.025em;
+}
+
+.wish-editor__intro span {
+  flex: none;
+  color: var(--accent);
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.wish-fields {
+  min-height: 0;
+  flex: 1;
+  padding: 7px 34px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.wish-field {
+  position: relative;
+  display: grid;
+  min-height: 63px;
+  grid-template-columns: 82px 1fr;
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: text;
+}
+
+.wish-field__number {
+  color: var(--muted);
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.04em;
+  transition: color 180ms ease;
+}
+
+.wish-field__number small {
+  margin-left: 5px;
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+}
+
+.wish-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 17px 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 500 17px/1.45 var(--display), 'Songti SC', serif;
+  letter-spacing: 0.025em;
+}
+
+.wish-field input::placeholder {
+  color: color-mix(in srgb, var(--muted) 52%, transparent);
+  font: 400 12px/1.4 var(--sans);
+  letter-spacing: 0.035em;
+}
+
+.wish-field__line {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 82px;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  transition: transform 260ms var(--ease-out);
+}
+
+.wish-field:focus-within .wish-field__line {
+  transform: scaleX(1);
+}
+
+.wish-field:focus-within .wish-field__number,
+.wish-field.has-value .wish-field__number {
+  color: var(--accent);
+}
+
+.wish-editor__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 34px 20px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+}
+
+.wish-editor__footer > span {
+  color: var(--muted);
+  font: 400 9px/1.5 var(--sans);
+  letter-spacing: 0.03em;
+}
+
+.wish-editor__footer .round-button {
+  min-height: 45px;
+  flex: none;
+}
+
 .noscript {
   position: fixed;
   z-index: 100;
@@ -1309,13 +1538,13 @@ body[data-atmosphere='twilight'] .grape__fruit {
   }
 }
 
-@keyframes bite-ring {
+@keyframes bell-wave {
   0% {
-    transform: translate(-50%, -50%) scale(0.8);
-    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.76);
+    opacity: 0.82;
   }
   100% {
-    transform: translate(-50%, -50%) scale(1.42);
+    transform: translate(-50%, -50%) scale(1.55);
     opacity: 0;
   }
 }
@@ -1618,6 +1847,118 @@ body[data-atmosphere='twilight'] .grape__fruit {
 
   .grape {
     --grape-size: clamp(42px, 13vw, 55px);
+  }
+}
+
+@keyframes dialog-arrive {
+  from {
+    transform: translateY(18px) scale(0.985);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .wish-dialog {
+    width: 100vw;
+    max-height: 94dvh;
+    margin: auto 0 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .wish-editor {
+    height: 92dvh;
+  }
+
+  .wish-editor__header {
+    padding: 21px 20px 16px;
+  }
+
+  .wish-editor__header h2 {
+    margin-top: 5px;
+    font-size: 30px;
+  }
+
+  .dialog-close {
+    width: 38px;
+    height: 38px;
+  }
+
+  .wish-editor__intro {
+    display: block;
+    margin: 0 20px;
+    padding-bottom: 14px;
+  }
+
+  .wish-editor__intro p {
+    font-size: 10px;
+    line-height: 1.65;
+  }
+
+  .wish-editor__intro span {
+    display: block;
+    margin-top: 9px;
+  }
+
+  .wish-fields {
+    padding: 3px 20px 8px;
+  }
+
+  .wish-field {
+    min-height: 60px;
+    grid-template-columns: 62px 1fr;
+  }
+
+  .wish-field__number small {
+    display: none;
+  }
+
+  .wish-field input {
+    padding: 15px 0 12px;
+    font-size: 16px;
+  }
+
+  .wish-field input::placeholder {
+    font-size: 11px;
+  }
+
+  .wish-field__line {
+    left: 62px;
+  }
+
+  .wish-editor__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 9px;
+    padding: 12px 20px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .wish-editor__footer > span {
+    text-align: center;
+  }
+
+  .wish-editor__footer .round-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand__mark {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .wish-count {
+    display: none;
   }
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doce-shell-v1'
+const CACHE_NAME = 'doce-shell-v2'
 const APP_SHELL = new URL('./', self.location)
 const INDEX_URL = new URL('./index.html', self.location)
 
