@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doce-shell-v3'
+const CACHE_NAME = 'doce-shell-v4'
 const APP_SHELL = new URL('./', self.location)
 const INDEX_URL = new URL('./index.html', self.location)
 
@@ -34,6 +34,21 @@ async function precacheBuiltShell() {
       }
     }
   }
+
+  const audioUrls = [
+    'noche.ogg',
+    'noche.mp3',
+    'medianoche.ogg',
+    'medianoche.mp3',
+    'campana.ogg',
+    'campana.mp3',
+  ].map((file) => new URL(`./audio/${file}`, APP_SHELL).href)
+  await Promise.all(
+    audioUrls.map(async (audioUrl) => {
+      const response = await fetch(audioUrl)
+      if (response.ok) await cache.put(audioUrl, response)
+    }),
+  )
 }
 
 self.addEventListener('install', (event) => {

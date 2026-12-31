@@ -1,13 +1,13 @@
 {
-  "name": "Doce · 零点前十二颗",
+  "name": "Doce · Medianoche",
   "short_name": "Doce",
-  "description": "在零点之前，刚好吃完十二颗葡萄。",
+  "description": "十二声马德里钟声、十二个愿望与原创跨年配乐。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1ecdf",
-  "theme_color": "#f1ecdf",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
   "icons": [
     {
       "src": "./favicon.svg",

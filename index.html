@@ -1,181 +1,196 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="is-loading">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Doce：预先写下十二个愿望，在 23:59:48 到 00:00:00 之间，每秒听一声钟、吃一颗葡萄、亮出一个愿望。"
+      content="Doce：写下十二个愿望，在零点前十二秒听马德里钟声、吃葡萄。配原创吉他钢琴跨年纯音乐。"
     />
-    <meta name="theme-color" content="#f1ecdf" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#05060a" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <title>Doce · 零点前十二颗</title>
+    <title>Doce · Medianoche 2027</title>
   </head>
-  <body data-phase="waiting" data-mode="real" data-atmosphere="paper">
-    <canvas id="celebration-canvas" aria-hidden="true"></canvas>
-    <div class="atmosphere" aria-hidden="true">
-      <span class="atmosphere__sun"></span>
-      <span class="atmosphere__shade"></span>
-      <span class="atmosphere__wash atmosphere__wash--rose"></span>
-      <span class="atmosphere__wash atmosphere__wash--sage"></span>
-      <span class="atmosphere__wash atmosphere__wash--ochre"></span>
-      <span class="atmosphere__wash atmosphere__wash--plum"></span>
-      <span class="atmosphere__rule atmosphere__rule--one"></span>
-      <span class="atmosphere__rule atmosphere__rule--two"></span>
+  <body data-phase="waiting" data-mode="real" data-entered="false" data-live="false">
+    <canvas id="scene-canvas" aria-hidden="true"></canvas>
+    <div class="fallback-orbs" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
+    <div class="scene-grain" aria-hidden="true"></div>
+    <div class="scene-vignette" aria-hidden="true"></div>
 
-    <a class="skip-link" href="#primary-action">跳到葡萄仪式</a>
-
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Doce 零点前十二颗，返回首页">
-        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M17.3 10.3C17.6 7.9 18.8 6 21 4.5" />
-          <path d="M17.5 10.4c2.2-3.1 5.6-3.8 8.6-2.6-1.3 3.3-4.6 5.1-8.6 2.6Z" />
-          <circle cx="12" cy="14.5" r="5.3" />
-          <circle cx="20.2" cy="16.4" r="5.2" />
-          <circle cx="14.2" cy="22.5" r="5.2" />
-          <circle cx="22" cy="24.2" r="4.6" />
-        </svg>
-        <span class="brand__name">Doce</span>
-        <span class="brand__rule" aria-hidden="true"></span>
-        <span class="brand__year" id="brand-year">2027</span>
-      </a>
-
-      <div class="practice-flag" id="practice-flag" hidden>
-        <span class="practice-flag__dot" aria-hidden="true"></span>
-        练习模式 · 不计入今晚
+    <section class="entry-cover" id="entry-cover" aria-labelledby="cover-title">
+      <header class="entry-cover__top">
+        <span>DOCE · NOCHEVIEJA</span>
+        <span id="cover-year">2027</span>
+      </header>
+      <div class="entry-cover__copy">
+        <p class="entry-cover__kicker">Madrid · 31 de diciembre</p>
+        <h1 id="cover-title"><span>Do</span><span>ce</span></h1>
+        <p class="entry-cover__tagline">十二颗葡萄，十二个愿望。<br />在零点之前。</p>
       </div>
-
-      <nav class="top-actions" aria-label="页面设置">
-        <button class="text-button wish-button" id="wishes-button" type="button">
-          <span>愿望</span>
-          <span class="wish-count" id="wish-count">0/12</span>
+      <div class="entry-cover__action">
+        <button id="enter-button" class="enter-button" type="button">
+          <span class="enter-button__disc" aria-hidden="true"></span>
+          <span id="enter-label">轻触 · 进入今夜</span>
+          <span class="enter-button__arrow" aria-hidden="true">↗</span>
         </button>
-        <span class="top-actions__divider" aria-hidden="true"></span>
-        <button class="text-button" id="practice-button" type="button">
-          <span id="practice-button-label">练习 12 秒</span>
-          <span class="button-arrow" aria-hidden="true">↗</span>
-        </button>
-        <span class="top-actions__divider" aria-hidden="true"></span>
-        <button
-          class="text-button sound-button"
-          id="sound-button"
-          type="button"
-          aria-pressed="false"
-        >
-          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span id="sound-label">声音 关</span>
-        </button>
-      </nav>
-    </header>
+        <p id="enter-note">音乐与钟声将在轻触后开启</p>
+      </div>
+      <p class="entry-cover__edition" aria-hidden="true">12 UVAS / 12 SEGUNDOS / 01 MEDIANOCHE</p>
+    </section>
 
-    <main class="app">
-      <section class="hero" aria-labelledby="page-title">
-        <p class="hero__overline">Las doce uvas · doce segundos</p>
-        <h1 id="page-title"><span>Doce</span></h1>
-        <p class="hero__translation">十二颗葡萄，十二个愿望，十二秒钟</p>
-      </section>
+    <div class="app" id="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Doce 零点前十二颗，返回首页">
+          <span class="brand__word">DO<span>/</span>CE</span>
+          <span class="brand__slug">LAS DOCE UVAS</span>
+          <span class="brand__year" id="brand-year">2027</span>
+        </a>
 
-      <section class="ritual" aria-label="跨年吃葡萄仪式">
-        <p class="margin-note margin-note--left" aria-hidden="true">
-          <span>NOCHEVIEJA</span>
-          <span>31 · 12</span>
-        </p>
+        <div class="practice-flag" id="practice-flag" hidden>
+          <i aria-hidden="true"></i>
+          ENSAYO · 练习模式
+        </div>
 
-        <div class="stage" id="stage">
-          <div class="dial" id="dial">
-            <div class="dial__track" aria-hidden="true">
-              <span class="dial__ticks"></span>
-              <span class="dial__ring dial__ring--outer"></span>
-              <span class="dial__ring dial__ring--inner"></span>
-              <span class="dial__crown"><i></i><i></i><i></i><i></i></span>
-            </div>
-            <div class="dial__progress" id="dial-progress" aria-hidden="true"></div>
-            <div class="grape-ring" id="grape-ring" role="list" aria-label="十二颗葡萄"></div>
+        <nav class="top-actions" aria-label="页面设置">
+          <button class="glass-button wish-button" id="wishes-button" type="button">
+            <span>Deseos</span>
+            <span class="wish-count" id="wish-count">0/12</span>
+          </button>
+          <button class="glass-button" id="practice-button" type="button">
+            <span id="practice-button-label">练习 12 秒</span>
+          </button>
+          <button class="glass-button sound-button" id="sound-button" type="button">
+            <span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="sound-label">声音</span>
+          </button>
+        </nav>
+      </header>
 
-            <div class="primary-action" id="primary-action">
-              <span class="primary-action__eyebrow" id="primary-eyebrow">距离第一颗</span>
-              <span class="primary-action__value" id="primary-value">00:00:00</span>
-              <span class="primary-action__note" id="primary-note">正在校准今晚的时间</span>
-            </div>
-
-            <span class="bell-wave" id="bell-wave" aria-hidden="true"></span>
+      <main class="stage">
+        <section class="time-block" aria-labelledby="phase-title">
+          <div class="time-block__index" aria-hidden="true">
+            <span id="phase-number">12</span>
+            <small>SEGUNDOS</small>
           </div>
+          <p class="time-block__eyebrow" id="time-eyebrow">LA CUENTA ATRÁS</p>
+          <h2 class="time-block__value" id="primary-value">00:00:00</h2>
+          <p class="wish-display" id="wish-display" hidden></p>
+          <p class="time-block__note" id="primary-note">正在校准今夜的时间</p>
+          <div class="time-block__rule" aria-hidden="true"><i id="rule-progress"></i></div>
+        </section>
 
-          <div class="stage-feedback" id="stage-feedback" aria-hidden="true"></div>
-        </div>
-
-        <p class="margin-note margin-note--right" aria-hidden="true">
+        <div class="scene-caption" aria-hidden="true">
           <span>UNA UVA</span>
+          <i></i>
+          <span>UN DESEO</span>
+          <i></i>
           <span>UN SEGUNDO</span>
-        </p>
-      </section>
-
-      <section class="console" aria-label="仪式状态">
-        <div class="console__session">
-          <span class="micro-label" id="session-kicker">下一场仪式</span>
-          <strong id="session-time">23:59:48</strong>
-          <span class="console__date" id="session-date">等待本地时间</span>
         </div>
 
-        <div class="console__instruction">
-          <ol class="timeline" id="timeline" aria-label="十二颗葡萄进度"></ol>
-          <p id="instruction-text">每秒一声钟、一个愿望。你只需要跟着钟声吃葡萄。</p>
-        </div>
-
-        <div class="console__controls">
-          <button class="round-button" id="next-button" type="button" hidden>
-            <span>看下一年</span>
-            <span aria-hidden="true">↻</span>
-          </button>
-          <button class="round-button round-button--primary" id="wishes-cta" type="button">
-            <span id="wishes-cta-label">写下十二个愿望</span>
-            <span aria-hidden="true">↗</span>
-          </button>
-        </div>
-      </section>
-    </main>
+        <section class="bottom-dock" aria-label="仪式状态与操作">
+          <div class="session-block">
+            <span class="micro-label" id="session-kicker">PRÓXIMA CITA</span>
+            <strong id="session-time">23:59:48</strong>
+            <span id="session-date">等待本地时间</span>
+          </div>
+          <div class="progress-block">
+            <ol class="timeline" id="timeline" aria-label="十二秒进度"></ol>
+            <p id="instruction-text">每秒一声马德里钟声、一个愿望。你只需要跟着钟声吃葡萄。</p>
+          </div>
+          <div class="bottom-actions">
+            <button class="pill-button pill-button--ghost" id="next-button" type="button" hidden>
+              <span>看下一年</span>
+              <span aria-hidden="true">↻</span>
+            </button>
+            <button class="pill-button pill-button--gold" id="wishes-cta" type="button">
+              <span id="wishes-cta-label">写下十二个愿望</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
 
     <dialog class="wish-dialog" id="wish-dialog" aria-labelledby="wish-dialog-title">
       <form class="wish-editor" id="wish-form">
         <header class="wish-editor__header">
           <div>
-            <span class="micro-label">Deseos · 仅保存在本机</span>
-            <h2 id="wish-dialog-title">写下十二个愿望</h2>
+            <span class="micro-label">DOCE DESEOS · SOLO EN ESTE DISPOSITIVO</span>
+            <h2 id="wish-dialog-title">今夜，<em>十二个愿望</em></h2>
           </div>
           <button class="dialog-close" id="wish-close" type="button" aria-label="关闭愿望簿">
             <span></span><span></span>
           </button>
         </header>
-
         <div class="wish-editor__intro">
-          <p>
-            零点前的十二秒里，每响一声钟，就会亮起一个愿望。可以全部写完，也可以只写此刻最想记住的那一个。
-          </p>
+          <p>零点前十二秒，钟声每响一次，就会亮起一个愿望。可以写满，也可以只留下此刻最想记住的那一句。</p>
           <span id="wish-editor-count">已写 0 / 12</span>
         </div>
-
         <div class="wish-fields" id="wish-fields"></div>
-
         <footer class="wish-editor__footer">
-          <span>愿望只留在这台设备上，不会上传。</span>
-          <button class="round-button round-button--primary" id="wish-save" type="submit">
-            <span>收好十二个愿望</span>
-            <span aria-hidden="true">✓</span>
+          <span>愿望只保存在这台设备上</span>
+          <button class="pill-button pill-button--gold" id="wish-save" type="submit">
+            <span>收好十二个愿望</span><span aria-hidden="true">✓</span>
           </button>
         </footer>
       </form>
     </dialog>
 
+    <dialog class="audio-dialog" id="audio-dialog" aria-labelledby="audio-title">
+      <div class="audio-panel">
+        <header>
+          <div>
+            <span class="micro-label">SONIDO DE LA NOCHE</span>
+            <h2 id="audio-title">今夜的声音</h2>
+          </div>
+          <button class="dialog-close" id="audio-close" type="button" aria-label="关闭声音设置">
+            <span></span><span></span>
+          </button>
+        </header>
+        <section class="audio-channel">
+          <div class="audio-channel__copy">
+            <span class="audio-channel__number">01</span>
+            <div>
+              <strong>Noche · 跨年纯音乐</strong>
+              <small>古典吉他、毛毡钢琴与轻弦乐</small>
+            </div>
+          </div>
+          <button class="switch" id="music-toggle" type="button" aria-pressed="true">
+            <span></span><b>音乐 开</b>
+          </button>
+          <label>
+            <span>音乐音量</span>
+            <input id="music-volume" type="range" min="0" max="100" value="35" />
+          </label>
+        </section>
+        <section class="audio-channel">
+          <div class="audio-channel__copy">
+            <span class="audio-channel__number">02</span>
+            <div>
+              <strong>Campana · 马德里铜钟</strong>
+              <small>十二次钟响，零点落下一声长钟</small>
+            </div>
+          </div>
+          <button class="switch" id="bell-toggle" type="button" aria-pressed="true">
+            <span></span><b>钟声 开</b>
+          </button>
+          <label>
+            <span>钟声音量</span>
+            <input id="bell-volume" type="range" min="0" max="100" value="80" />
+          </label>
+        </section>
+        <p class="audio-panel__privacy">所有声音均在本机播放，不会发起额外请求或收集数据。</p>
+      </div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="announcer" aria-live="assertive" aria-atomic="true"></div>
-
-    <noscript>
-      <div class="noscript">这场十二秒的仪式需要启用 JavaScript。</div>
-    </noscript>
-
+    <noscript><div class="noscript">这场十二秒的仪式需要启用 JavaScript。</div></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

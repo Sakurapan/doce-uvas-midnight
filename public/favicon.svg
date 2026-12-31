@@ -1,10 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#f1ecdf"/>
-  <path d="M32 25C33 18 37 13 44 9" fill="none" stroke="#735442" stroke-width="3" stroke-linecap="round"/>
-  <path d="M33 24c4-7 11-9 18-6-2 8-9 12-18 6Z" fill="#735442"/>
-  <circle cx="24" cy="31" r="10" fill="#89374d"/>
-  <circle cx="41" cy="35" r="10" fill="#65263e"/>
-  <circle cx="29" cy="46" r="10" fill="#762b46"/>
-  <circle cx="43" cy="49" r="8" fill="#963e52"/>
-  <circle cx="21" cy="28" r="2.4" fill="#f3cfc2" opacity=".65"/>
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#263d9f"/>
+      <stop offset=".55" stop-color="#0c132b"/>
+      <stop offset="1" stop-color="#05060a"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="34%" cy="28%" r="72%">
+      <stop offset="0" stop-color="#fff4c9"/>
+      <stop offset=".28" stop-color="#f0c46c"/>
+      <stop offset=".68" stop-color="#6c64d9"/>
+      <stop offset="1" stop-color="#172259"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="19" fill="url(#orb)" stroke="#ffe4a5" stroke-opacity=".5"/>
+  <path d="M22 25c4-8 12-11 20-8" fill="none" fill-opacity="0" stroke="#fff2cd" stroke-opacity=".72" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#8fa5ff" stroke-opacity=".18"/>
 </svg>
