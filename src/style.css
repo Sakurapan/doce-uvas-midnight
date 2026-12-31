@@ -15,6 +15,7 @@
 
 html {
   min-width: 320px;
+  overflow-x: clip;
   background: #f1ecdf;
   color-scheme: light;
 }
@@ -23,7 +24,7 @@ body {
   min-width: 320px;
   min-height: 100svh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--page-bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -956,12 +957,12 @@ body[data-atmosphere='midnight'] .atmosphere__sun {
 }
 
 .primary-action__value.is-long-wish {
-  font-size: clamp(13px, 1.48vw, 18px);
-  line-height: 1.35;
+  font-size: clamp(13px, 1.25vw, 16px);
+  line-height: 1.42;
 }
 
 .primary-action__value.is-very-long-wish {
-  font-size: clamp(11px, 1.2vw, 15px);
+  font-size: clamp(11px, 1.05vw, 13.5px);
   line-height: 1.4;
 }
 
@@ -1959,6 +1960,642 @@ body[data-atmosphere='twilight'] .grape__fruit {
 
   .wish-count {
     display: none;
+  }
+}
+
+/* Hand-painted watercolor skin */
+body {
+  --page-bg: #f3ecdc;
+  --surface-solid: #f8f0df;
+  background-color: var(--page-bg);
+}
+
+.atmosphere::before {
+  opacity: 0.38;
+  background-image:
+    radial-gradient(circle at 18% 27%, rgba(77, 56, 38, 0.12) 0 0.6px, transparent 0.9px),
+    radial-gradient(circle at 74% 61%, rgba(77, 56, 38, 0.1) 0 0.55px, transparent 0.85px),
+    linear-gradient(109deg, transparent 0 49.6%, rgba(92, 68, 44, 0.025) 50%, transparent 50.5%);
+  background-position:
+    0 0,
+    7px 9px,
+    0 0;
+  background-size:
+    10px 13px,
+    14px 17px,
+    41px 53px;
+}
+
+.atmosphere::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent 22% 78%, rgba(72, 47, 35, 0.035)),
+    radial-gradient(ellipse at 50% 46%, transparent 45%, rgba(77, 53, 37, 0.06) 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.atmosphere__sun {
+  background: radial-gradient(
+    circle,
+    rgba(255, 249, 224, 0.7) 0,
+    rgba(255, 238, 201, 0.25) 39%,
+    transparent 70%
+  );
+}
+
+.atmosphere__wash {
+  position: absolute;
+  display: block;
+  border-radius: 43% 57% 61% 39% / 48% 42% 58% 52%;
+  filter: blur(30px) saturate(0.8);
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+  pointer-events: none;
+  transition:
+    opacity 1s ease,
+    filter 1s ease;
+}
+
+.atmosphere__wash--rose {
+  top: -8%;
+  right: 5%;
+  width: min(47vw, 650px);
+  height: min(39vw, 510px);
+  transform: rotate(-11deg);
+  background:
+    radial-gradient(ellipse at 48% 48%, rgba(211, 137, 143, 0.85), transparent 66%),
+    radial-gradient(ellipse at 28% 34%, rgba(226, 168, 144, 0.65), transparent 55%);
+}
+
+.atmosphere__wash--sage {
+  bottom: -17%;
+  left: -6%;
+  width: min(44vw, 600px);
+  height: min(37vw, 480px);
+  transform: rotate(16deg);
+  background:
+    radial-gradient(ellipse at 54% 44%, rgba(137, 162, 132, 0.76), transparent 65%),
+    radial-gradient(ellipse at 30% 60%, rgba(184, 179, 124, 0.52), transparent 52%);
+}
+
+.atmosphere__wash--ochre {
+  right: -7%;
+  bottom: -15%;
+  width: min(42vw, 570px);
+  height: min(34vw, 440px);
+  transform: rotate(-7deg);
+  background:
+    radial-gradient(ellipse at 48% 50%, rgba(216, 164, 102, 0.74), transparent 64%),
+    radial-gradient(ellipse at 68% 32%, rgba(223, 188, 127, 0.55), transparent 52%);
+}
+
+.atmosphere__wash--plum {
+  top: 35%;
+  left: -12%;
+  width: min(38vw, 520px);
+  height: min(36vw, 470px);
+  transform: rotate(23deg);
+  background:
+    radial-gradient(ellipse at 46% 48%, rgba(128, 114, 155, 0.62), transparent 65%),
+    radial-gradient(ellipse at 64% 34%, rgba(181, 127, 154, 0.45), transparent 53%);
+}
+
+body[data-atmosphere='twilight'] .atmosphere__wash,
+body[data-atmosphere='midnight'] .atmosphere__wash {
+  filter: blur(38px) saturate(1.1);
+  mix-blend-mode: screen;
+  opacity: 0.28;
+}
+
+body[data-atmosphere='twilight'] .atmosphere__wash--rose,
+body[data-atmosphere='midnight'] .atmosphere__wash--rose {
+  background: radial-gradient(ellipse, rgba(195, 65, 105, 0.7), transparent 67%);
+}
+
+body[data-atmosphere='twilight'] .atmosphere__wash--sage,
+body[data-atmosphere='midnight'] .atmosphere__wash--sage {
+  background: radial-gradient(ellipse, rgba(54, 106, 112, 0.56), transparent 66%);
+}
+
+body[data-atmosphere='twilight'] .atmosphere__wash--ochre,
+body[data-atmosphere='midnight'] .atmosphere__wash--ochre {
+  background: radial-gradient(ellipse, rgba(208, 107, 52, 0.6), transparent 66%);
+}
+
+body[data-atmosphere='twilight'] .atmosphere__wash--plum,
+body[data-atmosphere='midnight'] .atmosphere__wash--plum {
+  background: radial-gradient(ellipse, rgba(91, 77, 167, 0.62), transparent 67%);
+}
+
+.hero h1 {
+  transform: rotate(-1.1deg);
+  color: color-mix(in srgb, var(--ink) 8.5%, transparent);
+  text-shadow: 1px 0 color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.dial::before {
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  background:
+    radial-gradient(circle at 29% 24%, color-mix(in srgb, #fff7e6 62%, transparent), transparent 33%),
+    radial-gradient(circle at 72% 71%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 38%),
+    radial-gradient(circle, color-mix(in srgb, var(--surface-solid) 91%, transparent) 0 58%, color-mix(in srgb, var(--surface-solid) 50%, transparent) 59% 68%, transparent 70%);
+  box-shadow:
+    0 16px 38px color-mix(in srgb, var(--accent-deep) 10%, transparent),
+    inset 10px 4px 34px color-mix(in srgb, #fff9eb 36%, transparent);
+}
+
+.dial__ring--outer {
+  border-color: color-mix(in srgb, var(--ink) 27%, transparent);
+  border-style: solid;
+  border-width: 1.2px;
+}
+
+.dial__ring--inner {
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  border-style: dashed;
+}
+
+.grape:nth-child(4n + 1) {
+  --skin: #a35b76;
+  --skin-dark: #632d4d;
+  --skin-light: #e2a5b2;
+}
+
+.grape:nth-child(4n + 2) {
+  --skin: #b35e68;
+  --skin-dark: #71314b;
+  --skin-light: #edb0a9;
+}
+
+.grape:nth-child(4n + 3) {
+  --skin: #79547d;
+  --skin-dark: #46305f;
+  --skin-light: #c6a4c6;
+}
+
+.grape:nth-child(4n) {
+  --skin: #9b5674;
+  --skin-dark: #5e3358;
+  --skin-light: #dfa5bd;
+}
+
+.grape__fruit {
+  border-radius: 48% 52% 46% 54% / 57% 49% 51% 43%;
+  background:
+    radial-gradient(ellipse at 29% 22%, rgba(255, 243, 224, 0.67) 0 4%, transparent 18%),
+    radial-gradient(ellipse at 68% 70%, color-mix(in srgb, var(--skin-light) 64%, transparent), transparent 37%),
+    radial-gradient(circle at 36% 31%, var(--skin-light) 0, var(--skin) 42%, var(--skin-dark) 91%);
+  box-shadow:
+    inset -5px -7px 13px color-mix(in srgb, var(--skin-dark) 42%, transparent),
+    inset 5px 5px 10px rgba(255, 239, 217, 0.14),
+    2px 7px 12px color-mix(in srgb, var(--accent-deep) 17%, transparent);
+  opacity: 0.8;
+  filter: saturate(0.9);
+}
+
+.grape__fruit::before {
+  position: absolute;
+  inset: 5%;
+  border-radius: 44% 56% 52% 48% / 58% 45% 55% 42%;
+  background:
+    radial-gradient(circle at 66% 58%, rgba(39, 18, 52, 0.18) 0 3%, transparent 5%),
+    radial-gradient(circle at 72% 68%, rgba(39, 18, 52, 0.14) 0 2%, transparent 4%),
+    radial-gradient(ellipse at 35% 70%, rgba(255, 221, 213, 0.16), transparent 45%);
+  content: '';
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+  filter: blur(0.35px);
+}
+
+.grape__fruit::after {
+  position: absolute;
+  inset: 2%;
+  border: 1px solid color-mix(in srgb, var(--skin-dark) 58%, transparent);
+  border-radius: 51% 49% 43% 57% / 48% 56% 44% 52%;
+  content: '';
+  opacity: 0.55;
+  transform: rotate(calc((var(--order) - 5) * -1.5deg));
+}
+
+.grape__shine {
+  top: 17%;
+  left: 21%;
+  width: 22%;
+  height: 9%;
+  background: rgba(255, 241, 219, 0.48);
+  filter: blur(1.1px);
+  opacity: 0.8;
+}
+
+.grape__depth {
+  background: radial-gradient(ellipse, rgba(48, 23, 55, 0.24), transparent 71%);
+  filter: blur(1.7px);
+}
+
+.grape__leaf {
+  top: -6%;
+  right: 0;
+  width: 39%;
+  height: 23%;
+  border-radius: 100% 5% 88% 12%;
+  background:
+    linear-gradient(145deg, rgba(229, 194, 139, 0.68), transparent 56%),
+    var(--leaf);
+  box-shadow: inset 1px -1px 3px rgba(55, 42, 27, 0.24);
+  opacity: 0.82;
+  transform: rotate(-25deg) rotate(calc((var(--order) - 5) * 2deg));
+}
+
+.grape.is-active .grape__fruit {
+  opacity: 1;
+  filter: saturate(1.08) brightness(1.08);
+  box-shadow:
+    inset -5px -7px 14px color-mix(in srgb, var(--skin-dark) 38%, transparent),
+    inset 5px 5px 11px rgba(255, 242, 221, 0.17),
+    0 0 0 7px color-mix(in srgb, var(--glow) 8%, transparent),
+    0 5px 17px color-mix(in srgb, var(--glow) 48%, transparent);
+}
+
+.grape.is-eaten::after {
+  width: 11px;
+  height: 11px;
+  border-width: 1.4px;
+  border-style: dashed;
+  transform: translate(-50%, -50%) rotate(18deg);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--glow) 8%, transparent),
+    0 0 13px color-mix(in srgb, var(--glow) 26%, transparent);
+}
+
+.primary-action {
+  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 49% 51% 47% 53% / 53% 47% 53% 47%;
+  background:
+    radial-gradient(circle at 29% 22%, color-mix(in srgb, #fff9e9 54%, transparent), transparent 34%),
+    radial-gradient(circle at 76% 75%, color-mix(in srgb, var(--glow) 11%, transparent), transparent 38%),
+    var(--surface);
+  box-shadow:
+    0 16px 40px color-mix(in srgb, var(--accent-deep) 13%, transparent),
+    inset 5px 2px 22px color-mix(in srgb, #fff8e7 30%, transparent);
+  backdrop-filter: blur(8px) saturate(0.92);
+}
+
+.primary-action::before {
+  inset: 8%;
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  border-style: dashed;
+}
+
+.primary-action__value.is-wish {
+  font-family: 'Songti SC', 'STSong', var(--display), serif;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+}
+
+.round-button {
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  background: color-mix(in srgb, var(--surface-solid) 76%, transparent);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(7px);
+}
+
+.round-button--primary {
+  border-color: color-mix(in srgb, var(--ink) 88%, var(--accent));
+  background:
+    radial-gradient(circle at 22% 10%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 35%),
+    linear-gradient(135deg, var(--ink), color-mix(in srgb, var(--ink) 82%, var(--accent-deep)));
+  box-shadow:
+    0 7px 18px color-mix(in srgb, var(--accent-deep) 18%, transparent),
+    inset 0 1px rgba(255, 255, 255, 0.2);
+  color: var(--page-bg);
+}
+
+.wish-dialog {
+  background:
+    radial-gradient(circle at 12% 4%, color-mix(in srgb, #dfa4a4 24%, transparent), transparent 28%),
+    radial-gradient(circle at 92% 94%, color-mix(in srgb, #9caf94 18%, transparent), transparent 28%),
+    var(--surface-solid);
+}
+
+.wish-field input {
+  font-family: 'Songti SC', 'STSong', var(--display), serif;
+}
+
+body[data-atmosphere='twilight'] .dial::before,
+body[data-atmosphere='midnight'] .dial::before {
+  background:
+    radial-gradient(circle at 29% 23%, rgba(255, 218, 185, 0.08), transparent 31%),
+    radial-gradient(circle at 72% 75%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 38%),
+    radial-gradient(circle, color-mix(in srgb, #281a29 94%, transparent) 0 58%, color-mix(in srgb, #281a29 55%, transparent) 59% 68%, transparent 70%);
+  box-shadow:
+    0 18px 65px rgba(0, 0, 0, 0.25),
+    0 0 60px color-mix(in srgb, var(--accent) 9%, transparent),
+    inset 0 0 45px color-mix(in srgb, var(--glow) 5%, transparent);
+}
+
+body[data-atmosphere='twilight'] .primary-action {
+  background:
+    radial-gradient(circle at 29% 22%, rgba(255, 225, 194, 0.09), transparent 33%),
+    radial-gradient(circle at 76% 75%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 38%),
+    color-mix(in srgb, #241521 91%, transparent);
+  box-shadow:
+    0 18px 58px rgba(0, 0, 0, 0.34),
+    inset 5px 2px 24px rgba(255, 225, 194, 0.04);
+}
+
+body[data-atmosphere='midnight'] .primary-action {
+  background:
+    radial-gradient(circle at 29% 22%, rgba(255, 225, 194, 0.075), transparent 33%),
+    radial-gradient(circle at 76% 75%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 38%),
+    color-mix(in srgb, #17131d 94%, transparent);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.42),
+    0 0 70px color-mix(in srgb, var(--glow) 11%, transparent),
+    inset 5px 2px 24px rgba(255, 225, 194, 0.035);
+}
+
+/* Mobile layout: use the real viewport height instead of scaling the desktop composition. */
+@media (max-width: 700px) {
+  .topbar {
+    min-height: calc(56px + env(safe-area-inset-top));
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand__mark {
+    width: 25px;
+    height: 25px;
+  }
+
+  .brand__name {
+    font-size: 25px;
+  }
+
+  .top-actions {
+    gap: clamp(7px, 2.4vw, 11px);
+  }
+
+  .text-button {
+    min-height: 38px;
+    font-size: clamp(7px, 2.15vw, 8.5px);
+    letter-spacing: 0.035em;
+  }
+
+  .button-arrow {
+    display: none;
+  }
+
+  .wish-count {
+    min-width: 25px;
+    padding: 3px 4px;
+    font-size: 6.5px;
+  }
+
+  .app {
+    height: 100dvh;
+    min-height: 0;
+    padding-top: calc(57px + env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  .hero {
+    top: calc(65px + env(safe-area-inset-top));
+  }
+
+  .hero__overline {
+    margin-bottom: 0;
+    font-size: 6.5px;
+    letter-spacing: 0.18em;
+  }
+
+  .hero h1 {
+    margin-top: 0.09em;
+    font-size: clamp(8.5rem, 40vw, 11.5rem);
+    line-height: 0.69;
+  }
+
+  .ritual {
+    min-height: 0;
+    align-items: center;
+  }
+
+  .stage {
+    width: min(94vw, 430px, 54dvh);
+    max-width: 100%;
+  }
+
+  .grape {
+    --grape-size: clamp(43px, 13.6vw, 59px);
+  }
+
+  .grape__number {
+    top: -16px;
+    font-size: 7.5px;
+  }
+
+  .grape__caption {
+    bottom: -16px;
+    font-size: 6.5px;
+  }
+
+  .primary-action {
+    width: 45.5%;
+    padding: 7.5% 6%;
+  }
+
+  .primary-action__eyebrow {
+    max-width: 100%;
+    font-size: 6.2px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+  }
+
+  .primary-action__value.is-countdown {
+    margin: 0.43em 0 0.34em;
+    font-size: clamp(14px, 4.5vw, 19px);
+  }
+
+  .primary-action__value.is-wish {
+    max-width: 100%;
+    margin: 0.19em 0 0.16em;
+    font-size: clamp(13px, 4.05vw, 17px);
+    line-height: 1.28;
+    letter-spacing: 0.035em;
+  }
+
+  .primary-action__value.is-long-wish {
+    font-size: clamp(11.5px, 3.35vw, 14px);
+    line-height: 1.32;
+  }
+
+  .primary-action__value.is-very-long-wish {
+    font-size: clamp(10px, 2.9vw, 12px);
+    line-height: 1.36;
+  }
+
+  .primary-action__value.is-finish {
+    margin: 0.25em 0 0.16em;
+    font-size: clamp(24px, 7.5vw, 31px);
+  }
+
+  .primary-action__note {
+    max-width: 98%;
+    font-size: clamp(7px, 2.15vw, 8.5px);
+    line-height: 1.35;
+  }
+
+  .console {
+    grid-template-areas:
+      'session controls'
+      'instruction instruction';
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    min-height: 0;
+    padding-top: 9px;
+  }
+
+  .console__session {
+    display: grid;
+    grid-area: session;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 8px;
+    min-width: 0;
+  }
+
+  .console__session .micro-label {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+    font-size: 7px;
+  }
+
+  .console__session strong {
+    display: block;
+    margin: 0;
+    font-size: clamp(24px, 7vw, 29px);
+  }
+
+  .console__date {
+    display: block;
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: clamp(7.5px, 2.1vw, 9px);
+  }
+
+  .console__instruction {
+    grid-area: instruction;
+    min-width: 0;
+  }
+
+  .console__controls {
+    grid-area: controls;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .round-button {
+    min-height: 41px;
+    padding: 0 14px;
+    font-size: clamp(8px, 2.15vw, 9.5px);
+    letter-spacing: 0.045em;
+  }
+
+  .console__controls .round-button--primary {
+    max-width: 48vw;
+  }
+
+  .console__controls .round-button span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .timeline {
+    margin-bottom: 6px;
+  }
+
+  .timeline li {
+    font-size: 5.5px;
+  }
+
+  .console__instruction p {
+    display: block;
+    overflow: hidden;
+    max-height: 2.9em;
+    font-size: clamp(8.5px, 2.35vw, 10px);
+    line-height: 1.45;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+  }
+
+  .stage-feedback {
+    bottom: -2%;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 430px) {
+  .top-actions {
+    gap: clamp(6px, 2.2vw, 9px);
+  }
+
+  .app {
+    padding-top: calc(56px + env(safe-area-inset-top));
+  }
+
+  .stage {
+    width: min(94vw, 430px, 54dvh);
+  }
+
+  .console__controls {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 350px) {
+  .console__date {
+    display: none;
+  }
+
+  .console__controls .round-button--primary {
+    max-width: 50vw;
+    padding: 0 12px;
+  }
+
+  .primary-action__note {
+    font-size: 6.8px;
+  }
+}
+
+@media (max-height: 610px) and (max-width: 700px) {
+  .hero__overline,
+  .hero__translation {
+    display: none;
+  }
+
+  .hero {
+    top: calc(57px + env(safe-area-inset-top));
+  }
+
+  .hero h1 {
+    font-size: clamp(7.8rem, 37vw, 9.5rem);
+  }
+
+  .console {
+    row-gap: 6px;
+  }
+}
+
+@media (min-height: 740px) and (max-width: 700px) {
+  .stage {
+    transform: translateY(clamp(22px, 5.5dvh, 48px));
   }
 }
 

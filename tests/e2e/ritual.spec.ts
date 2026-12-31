@@ -7,7 +7,9 @@ function atOffset(millisecondsBeforeMidnight: number): Date {
 }
 
 async function installClock(page: Page, time: Date): Promise<void> {
-  await page.clock.install({ time })
+  // Install safely in the past and then pause at the exact scenario time. This
+  // stays stable even when a busy CI worker takes a moment between the calls.
+  await page.clock.install({ time: new Date(time.getTime() - 10_000) })
   await page.clock.pauseAt(time)
 }
 
@@ -126,4 +128,35 @@ test('sound is enabled by default and the first touch wakes the bell engine', as
   await page.locator('#sound-button').click()
   await expect(page.locator('#sound-label')).toHaveText('钟声 关')
   await expect(page.locator('#sound-button')).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('compact phone viewports keep the full ritual and controls inside the screen', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 375, height: 667 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const layout = await page.evaluate(() => {
+      const cta = document.getElementById('wishes-cta')?.getBoundingClientRect()
+      const dial = document.getElementById('dial')?.getBoundingClientRect()
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        innerWidth,
+        innerHeight,
+        ctaBottom: cta?.bottom ?? Infinity,
+        dialLeft: dial?.left ?? -1,
+        dialRight: dial?.right ?? Infinity,
+      }
+    })
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth)
+    expect(layout.scrollHeight).toBeLessThanOrEqual(layout.innerHeight)
+    expect(layout.ctaBottom).toBeLessThanOrEqual(layout.innerHeight)
+    expect(layout.dialLeft).toBeGreaterThanOrEqual(0)
+    expect(layout.dialRight).toBeLessThanOrEqual(layout.innerWidth)
+  }
 })

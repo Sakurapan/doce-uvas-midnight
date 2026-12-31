@@ -500,8 +500,8 @@ function renderCenter(state: RitualState): void {
     setText(els.note, content.note)
     els.value.classList.toggle('is-countdown', content.kind === 'countdown')
     els.value.classList.toggle('is-wish', content.kind === 'wish')
-    els.value.classList.toggle('is-long-wish', content.kind === 'wish' && content.value.length > 14)
-    els.value.classList.toggle('is-very-long-wish', content.kind === 'wish' && content.value.length > 24)
+    els.value.classList.toggle('is-long-wish', content.kind === 'wish' && content.value.length > 10)
+    els.value.classList.toggle('is-very-long-wish', content.kind === 'wish' && content.value.length > 20)
     els.value.classList.toggle('is-finish', content.kind === 'finish')
     els.primary.setAttribute(
       'aria-label',
